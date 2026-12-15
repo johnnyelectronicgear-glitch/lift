@@ -11,6 +11,22 @@ Light's Tool Manager.
 > **Status:** personal-use tool, under active development. It isn't in Light's public Tool
 > Library yet. See [CHANGELOG.md](CHANGELOG.md) for what's in each version.
 
+## What it does (0.3.0)
+
+- **Home screen built around "what's next".** A big boxed card shows the workout to do today
+  (or the one in progress, with a progress bar), its first few exercises, and one START or
+  RESUME button. Rest days say so and show what's coming up.
+- **Programs with a weekday schedule.** Give each workout its days (Mon, Thu…). One program is
+  *active*; next up follows its schedule, or the rotation if no days are set.
+- **Quick workout** for a one-off session that isn't part of any program.
+- **Logging at the gym.** Each exercise shows its sets as a table (weight, reps, rep range,
+  RPE/RIR, done). Tap a set to mark it done or failed; finish the workout to save it to the log.
+- **Workout log** as a month calendar (a dot under each day you trained) or a list grouped by month.
+- **Clear navigation.** Lines separate the bars and sections, rows have a › arrow, deeper screens
+  show where you are (Program › Workout), and the version number sits in the home title.
+- **Export and import.** Programs and history are written as CSV and Markdown to the tool's
+  Export folder; CSVs dropped in its Import folder are merged in. See the [CSV format](docs/lift/CSV_FORMAT.md).
+
 ---
 
 ## Where things are

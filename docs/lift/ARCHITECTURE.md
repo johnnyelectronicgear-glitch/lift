@@ -40,13 +40,13 @@ A map of the code for whoever picks it up next. Every file mentioned is in
 | `Version.kt` | `LIFT_VERSION`, shown in the header. CI checks that it matches `lighttool.toml`. |
 | `Ui.kt` | Shared building blocks: `LiftScreen` (base class with `repo`, `askText`, `confirm`, `chooseOption`), `LiftPage` (top bar, breadcrumb, scroll area, bottom bar, message overlay), `Rule`, `ListRow`, `SectionLabel`, `HeroCard`, `SetTable`, `SetProgress` and date helpers. See D-011 for the visual rules. |
 | `CommonScreens.kt` | `ConfirmScreen` (returns true/false) and `OptionsScreen` (returns the picked index). |
-| `HomeScreen.kt` | `@InitialScreen`. Shows the in-progress workout, or next up from the active program, with START/RESUME. Also runs pending imports when shown. |
+| `HomeScreen.kt` | `@InitialScreen`. A big bordered `HeroCard` shows the in-progress workout (with a set progress bar) or next up from the active program, plus a preview of its first exercises, with START/RESUME. Below it: other workouts, quick workout, and a "Your training" section (log with this week's count, programs). Also runs pending imports when shown. |
 | `ProgramsScreen.kt`, `ProgramScreen.kt` | Program list, and one program's workouts. |
 | `WorkoutScreen.kt` | One workout's exercises. START or FINISH, plus the pencil menu (Set days, rename, stop, delete). |
 | `ExerciseScreen.kt` | One exercise's sets. Tap the numbers to edit, tap the mark to cycle done/failed. |
 | `SetScreen.kt` | Edits a single set's fields. |
 | `DaysScreen.kt` | Weekday picker for a workout's schedule. |
-| `LogScreens.kt` | `FinishScreen`, `LogScreen` (calendar and list) with the `MonthCalendar` composable, and `LogEntryScreen`. |
+| `LogScreens.kt` | `FinishScreen`, `LogScreen` (calendar by default, or a list grouped by month) with the `MonthCalendar` composable, and `LogEntryScreen`. |
 
 ## Data model
 
