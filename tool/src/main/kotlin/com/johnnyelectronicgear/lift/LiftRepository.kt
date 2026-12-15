@@ -114,13 +114,24 @@ class LiftRepository private constructor(
     // ── programs ─────────────────────────────────────────────────────
 
     fun addProgram(name: String) = update { d ->
-        d.copy(programs = d.programs + Program(d.nextId, name), nextId = d.nextId + 1)
+        d.copy(
+            programs = d.programs + Program(d.nextId, name),
+            nextId = d.nextId + 1,
+            // the first program becomes the active one
+            activeProgramId = d.activeProgramId ?: d.nextId,
+        )
     }
+
+    fun setActiveProgram(programId: Long) = update { it.copy(activeProgramId = programId) }
 
     fun renameProgram(programId: Long, name: String) = updateProgram(programId) { it.copy(name = name) }
 
     fun deleteProgram(programId: Long) = update { d ->
-        d.copy(programs = d.programs.filterNot { it.id == programId })
+        d.copy(
+            programs = d.programs.filterNot { it.id == programId },
+            activeProgramId = d.activeProgramId.takeUnless { it == programId },
+            session = d.session.takeUnless { it?.programId == programId },
+        )
     }
 
     private fun updateProgram(programId: Long, transform: (Program) -> Program) = update { d ->
@@ -141,8 +152,62 @@ class LiftRepository private constructor(
     fun renameWorkout(programId: Long, workoutId: Long, name: String) =
         updateWorkout(programId, workoutId) { it.copy(name = name) }
 
-    fun deleteWorkout(programId: Long, workoutId: Long) = updateProgram(programId) { p ->
-        p.copy(workouts = p.workouts.filterNot { it.id == workoutId })
+    fun setWorkoutDays(programId: Long, workoutId: Long, days: List<Int>) =
+        updateWorkout(programId, workoutId) { it.copy(days = days.distinct().sorted()) }
+
+    fun deleteWorkout(programId: Long, workoutId: Long) = update { d ->
+        d.copy(
+            programs = d.programs.map { p ->
+                if (p.id == programId) p.copy(workouts = p.workouts.filterNot { it.id == workoutId }) else p
+            },
+            session = d.session.takeUnless { it?.programId == programId && it.workoutId == workoutId },
+        )
+    }
+
+    // ── sessions (the workout being done right now) ──────────────────
+
+    fun startSession(programId: Long, workoutId: Long) = update { d ->
+        d.copy(session = ActiveSession(programId, workoutId, todayIso()))
+    }
+
+    /** stops the current workout without logging it and clears its done marks */
+    fun cancelSession() = update { d ->
+        val s = d.session ?: return@update d
+        d.copy(
+            programs = d.programs.mapNotNull { p ->
+                if (p.id != s.programId) p
+                else p.copy(
+                    workouts = p.workouts.mapNotNull { w ->
+                        when {
+                            w.id != s.workoutId -> w
+                            p.quick -> null // a quick workout only exists while it's being done
+                            else -> w.clearedMarks()
+                        }
+                    },
+                )
+            },
+            session = null,
+        )
+    }
+
+    /** creates an empty quick workout, starts it, and returns (programId, workoutId) */
+    fun startQuickWorkout(): Pair<Long, Long> {
+        var ids = 0L to 0L
+        update { d ->
+            var nextId = d.nextId
+            val existing = d.programs.find { it.quick }
+            val quickProgram = existing ?: Program(nextId++, QUICK_NAME, quick = true)
+            val workout = Workout(nextId++, QUICK_NAME)
+            ids = quickProgram.id to workout.id
+            val updated = quickProgram.copy(workouts = quickProgram.workouts + workout)
+            d.copy(
+                programs = if (existing == null) d.programs + updated
+                else d.programs.map { if (it.id == updated.id) updated else it },
+                nextId = nextId,
+                session = ActiveSession(updated.id, workout.id, todayIso()),
+            )
+        }
+        return ids
     }
 
     private fun updateWorkout(programId: Long, workoutId: Long, transform: (Workout) -> Workout) =
@@ -218,10 +283,13 @@ class LiftRepository private constructor(
             .let { if (index == 0) it.syncedToFirstSet() else it }
     }
 
-    fun cycleSetStatus(programId: Long, workoutId: Long, exerciseId: Long, index: Int) =
+    /** marking a set starts the workout if nothing is in progress */
+    fun cycleSetStatus(programId: Long, workoutId: Long, exerciseId: Long, index: Int) {
         updateExercise(programId, workoutId, exerciseId) { ex ->
             ex.copy(sets = ex.sets.mapIndexed { i, s -> if (i == index) s.copy(status = s.status.next()) else s })
         }
+        if (_data.value.session == null) startSession(programId, workoutId)
+    }
 
     fun deleteSet(programId: Long, workoutId: Long, exerciseId: Long, index: Int) =
         updateExercise(programId, workoutId, exerciseId) { ex ->
@@ -243,22 +311,28 @@ class LiftRepository private constructor(
             programName = program.name,
             workoutName = workout.name,
             exercises = workout.exercises,
+            programId = programId.takeUnless { program.quick },
+            workoutId = workoutId.takeUnless { program.quick },
         )
         // newest date first; same-day entries keep the latest on top
         val insertAt = d.log.indexOfFirst { it.date <= date }.let { if (it < 0) d.log.size else it }
         val newLog = d.log.toMutableList().apply { add(insertAt, entry) }
-        val cleared = workout.copy(
-            exercises = workout.exercises.map { ex ->
-                ex.copy(sets = ex.sets.map { it.copy(status = SetStatus.NONE) })
-            },
-        )
         d.copy(
             programs = d.programs.map { p ->
                 if (p.id != programId) p
-                else p.copy(workouts = p.workouts.map { if (it.id == workoutId) cleared else it })
+                else p.copy(
+                    workouts = p.workouts.mapNotNull { w ->
+                        when {
+                            w.id != workoutId -> w
+                            p.quick -> null
+                            else -> w.clearedMarks()
+                        }
+                    },
+                )
             },
             log = newLog,
             nextId = d.nextId + 1,
+            session = d.session.takeUnless { it?.programId == programId && it.workoutId == workoutId },
         )
     }
 
@@ -269,6 +343,7 @@ class LiftRepository private constructor(
     companion object {
         private const val TAG = "LiftRepository"
         private const val FILE_NAME = "lift-data.json"
+        const val QUICK_NAME = "Quick workout"
 
         @Volatile
         private var instance: LiftRepository? = null

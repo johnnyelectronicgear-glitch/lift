@@ -1,0 +1,39 @@
+package com.johnnyelectronicgear.lift
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.thelightphone.sdk.SealedLightActivity
+import com.thelightphone.sdk.ui.LightBarButton
+
+/** All programs, with the active one marked. */
+class ProgramsScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedActivity) {
+
+    @Composable
+    override fun Content() {
+        val data by repo.data.collectAsState()
+        LiftPage(
+            title = "Programs",
+            onBack = { goBack() },
+            bottomItems = listOf(
+                LightBarButton.Text(text = "NEW PROGRAM", onClick = {
+                    askText("Program name", "") { name ->
+                        if (name.isNotEmpty()) repo.addProgram(name)
+                    }
+                }),
+            ),
+        ) {
+            if (data.visiblePrograms.isEmpty()) EmptyNote("No programs yet. Tap NEW PROGRAM to begin.")
+            data.visiblePrograms.forEach { p ->
+                ListRow(
+                    title = p.name,
+                    detail = listOfNotNull(
+                        "Active".takeIf { p.id == data.activeProgramId },
+                        plural(p.workouts.size, "workout"),
+                    ).joinToString(" · "),
+                    onClick = { navigateTo(screenFactory = { ProgramScreen(it, p.id) }) },
+                )
+            }
+        }
+    }
+}

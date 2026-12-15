@@ -37,14 +37,18 @@ class ProgramScreen(
                 }),
             ),
         ) {
-            SectionLabel("Workouts")
+            SectionLabel(if (program.id == data.activeProgramId) "Active program · workouts" else "Workouts")
             if (program.workouts.isEmpty()) {
                 EmptyNote("No workouts yet. Tap NEW WORKOUT to add one.")
             }
             program.workouts.forEach { w ->
                 ListRow(
                     title = w.name,
-                    detail = "${plural(w.exercises.size, "exercise")} · ${plural(w.setCount(), "set")}",
+                    detail = listOfNotNull(
+                        w.daysLabel().ifEmpty { null },
+                        plural(w.exercises.size, "exercise"),
+                        plural(w.setCount(), "set"),
+                    ).joinToString(" · "),
                     onClick = { navigateTo(screenFactory = { WorkoutScreen(it, programId, w.id) }) },
                 )
             }
@@ -52,12 +56,19 @@ class ProgramScreen(
     }
 
     private fun showOptions(program: Program) {
-        chooseOption(program.name, listOf("Rename program", "Delete program")) { choice ->
-            when (choice) {
-                0 -> askText("Program name", program.name) { name ->
+        val isActive = repo.data.value.activeProgramId == program.id
+        val options = listOfNotNull(
+            "Make active program".takeUnless { isActive },
+            "Rename program",
+            "Delete program",
+        )
+        chooseOption(program.name, options) { choice ->
+            when (options[choice]) {
+                "Make active program" -> repo.setActiveProgram(programId)
+                "Rename program" -> askText("Program name", program.name) { name ->
                     if (name.isNotEmpty()) repo.renameProgram(programId, name)
                 }
-                1 -> confirm(
+                "Delete program" -> confirm(
                     "Delete \"${program.name}\" and its ${plural(program.workouts.size, "workout")}?\n\n" +
                         "Your workout log is kept.",
                     "DELETE",

@@ -37,6 +37,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Check version numbers match
+        run: |
+          toml=$(sed -n 's/^versionName *= *"\(.*\)"/\1/p' tool/lighttool.toml)
+          code=$(sed -n 's/^const val LIFT_VERSION = "\(.*\)"/\1/p' tool/src/main/kotlin/com/johnnyelectronicgear/lift/Version.kt)
+          echo "lighttool.toml: $toml, Version.kt: $code"
+          test "$toml" = "$code"
+
       - name: Unit tests
         run: ./gradlew :tool:testDebugUnitTest -DlightSdk.toolOnly=true --stacktrace
 

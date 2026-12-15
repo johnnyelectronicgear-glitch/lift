@@ -28,12 +28,14 @@ class WorkoutScreen(
             return
         }
 
+        val inSession = data.session?.let { it.programId == programId && it.workoutId == workoutId } == true
+
         LiftPage(
             title = workout.name,
             onBack = { goBack() },
             rightButton = LightBarButton.LightIcon(
                 icon = LightIcons.PENCIL,
-                onClick = { showOptions(workout) },
+                onClick = { showOptions(program, workout, inSession) },
             ),
             bottomItems = listOf(
                 LightBarButton.Text(text = "ADD EXERCISE", onClick = {
@@ -44,19 +46,30 @@ class WorkoutScreen(
                         }
                     }
                 }),
-                LightBarButton.Text(text = "FINISH", enabled = workout.exercises.isNotEmpty(), onClick = {
-                    navigateTo(
-                        screenFactory = { FinishScreen(it, programId, workoutId) },
-                        resultCallback = { saved ->
-                            if (saved) pendingMessage = "Saved to your workout log."
-                        },
-                    )
-                }),
+                if (inSession) {
+                    LightBarButton.Text(text = "FINISH", enabled = workout.exercises.isNotEmpty(), onClick = {
+                        navigateTo(
+                            screenFactory = { FinishScreen(it, programId, workoutId) },
+                            resultCallback = { saved ->
+                                if (saved && program.quick) goBack()
+                                else if (saved) pendingMessage = "Saved to your workout log."
+                            },
+                        )
+                    })
+                } else {
+                    LightBarButton.Text(text = "START", onClick = { start() })
+                },
             ),
             message = pendingMessage,
             onDismissMessage = { pendingMessage = null },
         ) {
-            SectionLabel("${program.name} · ${workout.doneCount()}/${workout.setCount()} sets done")
+            SectionLabel(
+                listOfNotNull(
+                    "In progress".takeIf { inSession },
+                    program.name.takeUnless { program.quick },
+                    "${workout.doneCount()}/${workout.setCount()} sets done",
+                ).joinToString(" · "),
+            )
             if (workout.exercises.isEmpty()) {
                 EmptyNote("No exercises yet. Tap ADD EXERCISE.")
             }
@@ -70,13 +83,44 @@ class WorkoutScreen(
         }
     }
 
-    private fun showOptions(workout: Workout) {
-        chooseOption(workout.name, listOf("Rename workout", "Delete workout")) { choice ->
-            when (choice) {
-                0 -> askText("Workout name", workout.name) { name ->
+    private fun start() {
+        val current = repo.data.value.session
+        if (current == null) {
+            repo.startSession(programId, workoutId)
+            return
+        }
+        val currentName = repo.data.value.programs.find { it.id == current.programId }
+            ?.workouts?.find { it.id == current.workoutId }?.name ?: "another workout"
+        confirm(
+            "\"$currentName\" is still in progress.\n\nStop it without logging and start this one?",
+            "START",
+        ) {
+            repo.cancelSession()
+            repo.startSession(programId, workoutId)
+        }
+    }
+
+    private fun showOptions(program: Program, workout: Workout, inSession: Boolean) {
+        val options = listOfNotNull(
+            "Stop without logging".takeIf { inSession },
+            "Set days".takeUnless { program.quick },
+            "Rename workout",
+            "Delete workout".takeUnless { program.quick },
+        )
+        chooseOption(workout.name, options) { choice ->
+            when (options[choice]) {
+                "Stop without logging" -> confirm(
+                    "Stop \"${workout.name}\" without saving it to the log?\n\nIts done marks are cleared.",
+                    "STOP",
+                ) {
+                    repo.cancelSession()
+                    if (program.quick) goBack()
+                }
+                "Set days" -> navigateTo(screenFactory = { DaysScreen(it, programId, workoutId) })
+                "Rename workout" -> askText("Workout name", workout.name) { name ->
                     if (name.isNotEmpty()) repo.renameWorkout(programId, workoutId, name)
                 }
-                1 -> confirm("Delete \"${workout.name}\"?\n\nYour workout log is kept.", "DELETE") {
+                "Delete workout" -> confirm("Delete \"${workout.name}\"?\n\nYour workout log is kept.", "DELETE") {
                     repo.deleteWorkout(programId, workoutId)
                     goBack()
                 }

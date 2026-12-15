@@ -108,3 +108,51 @@ class CsvRoundTripTest {
         assertEquals(SetStatus.DONE, ex.sets[1].status)
     }
 }
+
+class NextUpTest {
+    private fun program(vararg workouts: Workout) = Program(1, "P", workouts.toList())
+    private val a = Workout(10, "A")
+    private val b = Workout(11, "B")
+    private val c = Workout(12, "C")
+    private val tuesday = java.time.LocalDate.of(2026, 12, 15)
+
+    @Test
+    fun rotationStartsAtFirstAndLoops() {
+        val p = program(a, b, c)
+        assertEquals("A", LiftData(programs = listOf(p)).nextUp(p, tuesday)?.workout?.name)
+        val logged = LiftData(
+            programs = listOf(p),
+            log = listOf(LogEntry(1, "2026-12-14", "P", "C", emptyList(), programId = 1, workoutId = 12)),
+        )
+        assertEquals("A", logged.nextUp(p, tuesday)?.workout?.name)
+    }
+
+    @Test
+    fun scheduleUsesTodayThenUpcomingDays() {
+        val p = program(a.copy(days = listOf(2)), b.copy(days = listOf(4)))
+        val data = LiftData(programs = listOf(p))
+        assertEquals(NextUp(p.workouts[0], "Today"), data.nextUp(p, tuesday))
+        // once today's is logged, suggest Thursday's
+        val done = data.copy(log = listOf(LogEntry(1, "2026-12-15", "P", "A", emptyList(), 1, 10)))
+        assertEquals(NextUp(p.workouts[1], "Thursday"), done.nextUp(p, tuesday))
+        // Wednesday is a rest day; Thursday is tomorrow
+        val wednesday = tuesday.plusDays(1)
+        assertTrue(p.isRestDay(wednesday))
+        assertEquals("Tomorrow", data.nextUp(p, wednesday)?.whenLabel)
+    }
+
+    @Test
+    fun daysSurviveCsvRoundTrip() {
+        val p = program(a.copy(days = listOf(1, 4), exercises = listOf(Exercise(5, "Squat", sets = listOf(WorkoutSet(100.0, 5))))))
+        val csv = Exports.programsCsv(LiftData(programs = listOf(p)))
+        val back = Imports.importCsv(LiftData(), csv).data.programs.single().workouts.single()
+        assertEquals(listOf(1, 4), back.days)
+    }
+
+    @Test
+    fun quickProgramIsHiddenFromExports() {
+        val q = Program(2, "Quick workout", listOf(Workout(3, "Quick workout")), quick = true)
+        val csv = Exports.programsCsv(LiftData(programs = listOf(q)))
+        assertEquals(1, csv.trim().lines().size)
+    }
+}

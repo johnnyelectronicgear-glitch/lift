@@ -6,6 +6,13 @@ tool's code lives in [`tool/`](tool) (`tool/src/main/kotlin/com/johnnyelectronic
 
 ## What it does
 
+- **Home screen: what's next.** Mark one program as active (pencil menu → Make active program).
+  Give its workouts weekdays (workout pencil menu → Set days) and the home screen shows today's
+  workout, or the next scheduled one on rest days. Without days set, it loops through the
+  workouts in order. **START** begins it; while it's going the home screen shows **RESUME**.
+- **Quick workout** for a session without a program; it's logged as "Quick workout" (or whatever
+  you rename it to).
+- **Workout log** as a month calendar (a dot under each day you trained) or a list.
 - **Programs → workouts → exercises → sets.** Each set has weight, reps, a rep range and an
   RPE or RIR value. Tap a set's mark to cycle it: `·` not done, `✓` done, `✕` failed.
 - **Straight sets.** Turn it on for an exercise and every set copies set 1.
@@ -42,7 +49,7 @@ Each new version:
 ## CSV format
 
 `programs.csv` columns: `program, workout, exercise, intensity_type, straight_sets, set, weight,
-reps, rep_range, intensity`. `workout-log.csv` adds `date` (yyyy-mm-dd) and `status`
+reps, rep_range, intensity, days` (days like `Mon, Thu`). `workout-log.csv` has `date` (yyyy-mm-dd) and `status`
 (`none` / `done` / `failed`). Only `program`, `workout` and `exercise` are required, and column
 order doesn't matter. Importing a workout that already exists replaces its exercises; logged
 workouts already in the log (same date, program and workout) are skipped.

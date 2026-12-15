@@ -43,7 +43,7 @@ object Imports {
 
         val programs = data.programs.toMutableList()
         byProgram.forEach { (programName, programRows) ->
-            var programIndex = programs.indexOfFirst { it.name.equals(programName, ignoreCase = true) }
+            var programIndex = programs.indexOfFirst { !it.quick && it.name.equals(programName, ignoreCase = true) }
             if (programIndex < 0) {
                 programs += Program(nextId++, programName)
                 programIndex = programs.lastIndex
@@ -53,12 +53,16 @@ object Imports {
                 val exercises = workoutRows.groupBy { it.v("exercise") }.map { (exerciseName, exRows) ->
                     exerciseFrom(nextId++, exerciseName, exRows)
                 }
+                val days = parseDays(workoutRows.firstOrNull { it.v("days").isNotBlank() }?.v("days"))
                 val existing = workouts.indexOfFirst { it.name.equals(workoutName, ignoreCase = true) }
                 if (existing >= 0) {
-                    workouts[existing] = workouts[existing].copy(exercises = exercises)
+                    workouts[existing] = workouts[existing].copy(
+                        exercises = exercises,
+                        days = days ?: workouts[existing].days,
+                    )
                     replacedWorkouts++
                 } else {
-                    workouts += Workout(nextId++, workoutName, exercises)
+                    workouts += Workout(nextId++, workoutName, exercises, days.orEmpty())
                     newWorkouts++
                 }
             }
@@ -133,6 +137,15 @@ object Imports {
             .ifEmpty { listOf(WorkoutSet()) }
         return Exercise(id = id, name = name, intensityType = type, straightSets = straight, sets = sets)
             .syncedToFirstSet()
+    }
+
+    /** "Mon, Thu" / "monday thursday" -> [1, 4]; null when the cell is empty */
+    private fun parseDays(text: String?): List<Int>? {
+        if (text.isNullOrBlank()) return null
+        val names = listOf("mo", "tu", "we", "th", "fr", "sa", "su")
+        return text.lowercase().split(Regex("[^a-z]+"))
+            .mapNotNull { word -> names.indexOfFirst { word.startsWith(it) }.takeIf { it >= 0 }?.plus(1) }
+            .distinct().sorted()
     }
 
     private fun statusFrom(value: String): SetStatus = when (value.trim().lowercase()) {

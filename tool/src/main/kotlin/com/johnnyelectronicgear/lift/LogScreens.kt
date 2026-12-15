@@ -1,7 +1,22 @@
 package com.johnnyelectronicgear.lift
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
+import com.thelightphone.sdk.ui.LightThemeTokens
+import com.thelightphone.sdk.ui.lightClickable
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.TextStyle
+import java.util.Locale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -77,20 +92,134 @@ class FinishScreen(
     }
 }
 
+/** The workout log, as a newest-first list or a month calendar with a dot on each workout day. */
 class LogScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedActivity) {
+
+    private var calendar by mutableStateOf(true)
+    private var month by mutableStateOf(YearMonth.now())
 
     @Composable
     override fun Content() {
         val data by repo.data.collectAsState()
-        LiftPage(title = "Workout log", onBack = { goBack() }) {
-            if (data.log.isEmpty()) EmptyNote("No completed workouts yet. Finish a workout to log it.")
-            data.log.forEach { entry ->
-                ListRow(
-                    title = "${prettyDate(entry.date)} · ${entry.workoutName}",
-                    detail = "${entry.programName} · ${entry.doneCount()}/${entry.setCount()} sets · " +
-                        plural(entry.exercises.size, "exercise"),
-                    onClick = { navigateTo(screenFactory = { LogEntryScreen(it, entry.id) }) },
+        LiftPage(
+            title = "Workout log",
+            onBack = { goBack() },
+            rightButton = LightBarButton.Text(
+                text = if (calendar) "LIST" else "MONTH",
+                onClick = { calendar = !calendar },
+            ),
+            bottomItems = if (calendar) listOf(
+                LightBarButton.LightIcon(icon = LightIcons.BACK, onClick = { month = month.minusMonths(1) }),
+                LightBarButton.Text(text = "TODAY", onClick = { month = YearMonth.now() }),
+                LightBarButton.LightIcon(icon = LightIcons.ARROW_RIGHT, onClick = { month = month.plusMonths(1) }),
+            ) else emptyList(),
+        ) {
+            if (calendar) {
+                val byDate = data.log.groupBy { it.date }
+                MonthCalendar(
+                    month = month,
+                    today = LocalDate.now(),
+                    hasEntry = { day -> byDate.containsKey(day.toString()) },
+                    onDayClick = { day -> openDay(byDate[day.toString()].orEmpty()) },
                 )
+                val inMonth = data.log.filter { it.date.startsWith(month.toString()) }
+                SectionLabel("${plural(inMonth.size, "workout")} in ${month.month.getDisplayName(TextStyle.FULL, Locale.US)}")
+                inMonth.forEach { entry -> EntryRow(entry) }
+            } else {
+                if (data.log.isEmpty()) EmptyNote("No completed workouts yet. Finish a workout to log it.")
+                data.log.forEach { entry -> EntryRow(entry) }
+            }
+        }
+    }
+
+    @Composable
+    private fun EntryRow(entry: LogEntry) {
+        ListRow(
+            title = "${prettyDate(entry.date)} · ${entry.workoutName}",
+            detail = "${entry.programName} · ${entry.doneCount()}/${entry.setCount()} sets · " +
+                plural(entry.exercises.size, "exercise"),
+            onClick = { navigateTo(screenFactory = { LogEntryScreen(it, entry.id) }) },
+        )
+    }
+
+    private fun openDay(entries: List<LogEntry>) {
+        when (entries.size) {
+            0 -> Unit
+            1 -> navigateTo(screenFactory = { LogEntryScreen(it, entries[0].id) })
+            else -> chooseOption(prettyDate(entries[0].date), entries.map { it.workoutName }) { i ->
+                navigateTo(screenFactory = { LogEntryScreen(it, entries[i].id) })
+            }
+        }
+    }
+}
+
+/** Sunday-first month grid. Days with a workout get a dot underneath; today is underlined. */
+@Composable
+fun MonthCalendar(
+    month: YearMonth,
+    today: LocalDate,
+    hasEntry: (LocalDate) -> Boolean,
+    onDayClick: (LocalDate) -> Unit,
+) {
+    val content = LightThemeTokens.colors.content
+    Column(modifier = Modifier.fillMaxWidth().padding(end = 1f.gridUnitsAsDp())) {
+        LightText(
+            text = "${month.month.getDisplayName(TextStyle.FULL, Locale.US)} ${month.year}",
+            variant = LightTextVariant.Copy,
+            align = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 0.5f.gridUnitsAsDp()),
+        )
+        Row(modifier = Modifier.fillMaxWidth()) {
+            listOf("S", "M", "T", "W", "T", "F", "S").forEach { d ->
+                LightText(
+                    text = d,
+                    variant = LightTextVariant.Fine,
+                    lighten = true,
+                    align = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        val first = month.atDay(1)
+        val leading = first.dayOfWeek.value % 7 // Sunday = 0
+        val cells = leading + month.lengthOfMonth()
+        val rows = (cells + 6) / 7
+        for (r in 0 until rows) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                for (c in 0 until 7) {
+                    val dayNumber = r * 7 + c - leading + 1
+                    Box(
+                        modifier = Modifier.weight(1f).height(2.2f.gridUnitsAsDp()),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        if (dayNumber in 1..month.lengthOfMonth()) {
+                            val date = month.atDay(dayNumber)
+                            val logged = hasEntry(date)
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .let { m -> if (logged) m.lightClickable { onDayClick(date) } else m },
+                            ) {
+                                LightText(
+                                    text = dayNumber.toString(),
+                                    variant = LightTextVariant.Detail,
+                                    align = TextAlign.Center,
+                                    underline = date == today,
+                                    lighten = date.isAfter(today),
+                                )
+                                if (logged) {
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(top = 0.1f.gridUnitsAsDp())
+                                            .size(0.3f.gridUnitsAsDp())
+                                            .background(content, CircleShape),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

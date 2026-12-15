@@ -9,7 +9,7 @@ object Exports {
 
     val PROGRAM_COLUMNS = listOf(
         "program", "workout", "exercise", "intensity_type", "straight_sets",
-        "set", "weight", "reps", "rep_range", "intensity",
+        "set", "weight", "reps", "rep_range", "intensity", "days",
     )
     val LOG_COLUMNS = listOf(
         "date", "program", "workout", "exercise", "intensity_type",
@@ -25,7 +25,7 @@ object Exports {
 
     fun programsCsv(data: LiftData): String = buildString {
         appendCsvRow(PROGRAM_COLUMNS)
-        data.programs.forEach { p ->
+        data.visiblePrograms.forEach { p ->
             p.workouts.forEach { w ->
                 w.exercises.forEach { ex ->
                     ex.sets.forEachIndexed { i, s ->
@@ -35,7 +35,7 @@ object Exports {
                                 if (ex.straightSets) "yes" else "no",
                                 (i + 1).toString(), s.weight?.trimmed().orEmpty(),
                                 s.reps?.toString().orEmpty(), s.repRange,
-                                s.intensity?.trimmed().orEmpty(),
+                                s.intensity?.trimmed().orEmpty(), w.daysLabel(),
                             ),
                         )
                     }
@@ -65,13 +65,17 @@ object Exports {
     fun programsMarkdown(data: LiftData): String = buildString {
         appendLine("# LIFT programs")
         appendLine()
-        if (data.programs.isEmpty()) appendLine("_No programs yet._")
-        data.programs.forEach { p ->
+        if (data.visiblePrograms.isEmpty()) appendLine("_No programs yet._")
+        data.visiblePrograms.forEach { p ->
             appendLine("## ${p.name}")
             appendLine()
             p.workouts.forEach { w ->
                 appendLine("### ${w.name}")
                 appendLine()
+                if (w.days.isNotEmpty()) {
+                    appendLine("_${w.daysLabel()}_")
+                    appendLine()
+                }
                 w.exercises.forEach { ex -> appendExercise(ex, withStatus = false) }
             }
         }

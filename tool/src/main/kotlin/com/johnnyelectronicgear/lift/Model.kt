@@ -9,6 +9,18 @@ data class LiftData(
     /** completed workouts, newest date first */
     val log: List<LogEntry> = emptyList(),
     val nextId: Long = 1,
+    /** the program the home screen suggests the next workout from */
+    val activeProgramId: Long? = null,
+    /** the workout currently being done, if any */
+    val session: ActiveSession? = null,
+)
+
+@Serializable
+data class ActiveSession(
+    val programId: Long,
+    val workoutId: Long,
+    /** yyyy-MM-dd */
+    val startedOn: String,
 )
 
 @Serializable
@@ -16,6 +28,8 @@ data class Program(
     val id: Long,
     val name: String,
     val workouts: List<Workout> = emptyList(),
+    /** true for the hidden program that holds quick workouts */
+    val quick: Boolean = false,
 )
 
 @Serializable
@@ -23,6 +37,8 @@ data class Workout(
     val id: Long,
     val name: String,
     val exercises: List<Exercise> = emptyList(),
+    /** weekdays this workout is scheduled on, 1 = Monday ... 7 = Sunday */
+    val days: List<Int> = emptyList(),
 )
 
 @Serializable
@@ -58,6 +74,9 @@ data class LogEntry(
     val programName: String,
     val workoutName: String,
     val exercises: List<Exercise>,
+    /** set for entries logged from 0.2.0 on; used to work out the next workout */
+    val programId: Long? = null,
+    val workoutId: Long? = null,
 )
 
 // ── helpers ──────────────────────────────────────────────────────────
@@ -111,3 +130,64 @@ fun Exercise.syncedToFirstSet(): Exercise {
         },
     )
 }
+
+/** programs the person made, without the hidden quick-workout holder */
+val LiftData.visiblePrograms: List<Program> get() = programs.filterNot { it.quick }
+
+val LiftData.activeProgram: Program?
+    get() = programs.find { it.id == activeProgramId && !it.quick }
+
+/** what the home screen suggests doing next */
+data class NextUp(val workout: Workout, val whenLabel: String)
+
+/**
+ * The workout to suggest from [program] on [today].
+ *
+ * If any workout has weekdays set, this follows the schedule: today's workout (unless it's
+ * already logged today), otherwise the next scheduled day. Without a schedule it loops through
+ * the workouts in order, after the last one logged.
+ */
+fun LiftData.nextUp(program: Program, today: java.time.LocalDate): NextUp? {
+    if (program.workouts.isEmpty()) return null
+    val scheduled = program.workouts.filter { it.days.isNotEmpty() }
+    if (scheduled.isNotEmpty()) {
+        for (offset in 0..7) {
+            val day = today.plusDays(offset.toLong())
+            val todays = scheduled.filter { day.dayOfWeek.value in it.days }
+            val pick = todays.firstOrNull { offset > 0 || lastDone(it) != today.toString() } ?: continue
+            val label = when (offset) {
+                0 -> "Today"
+                1 -> "Tomorrow"
+                else -> dayName(day.dayOfWeek.value)
+            }
+            return NextUp(pick, label)
+        }
+    }
+    val last = log.firstOrNull { e ->
+        e.programId == program.id || (e.programId == null && e.programName == program.name)
+    } ?: return NextUp(program.workouts.first(), "Next in rotation")
+    val index = program.workouts.indexOfFirst { w ->
+        w.id == last.workoutId || (last.workoutId == null && w.name == last.workoutName)
+    }
+    return NextUp(program.workouts[(index + 1).mod(program.workouts.size)], "Next in rotation")
+}
+
+/** is anything in [program] scheduled for [today]? */
+fun Program.isRestDay(today: java.time.LocalDate): Boolean =
+    workouts.any { it.days.isNotEmpty() } && workouts.none { today.dayOfWeek.value in it.days }
+
+private val DAY_NAMES = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+fun dayName(isoDay: Int): String = DAY_NAMES[isoDay - 1]
+
+/** e.g. "Mon, Thu" */
+fun Workout.daysLabel(): String =
+    days.sorted().joinToString(", ") { dayName(it).take(3) }
+
+/** most recent log date for a workout, or null */
+fun LiftData.lastDone(workout: Workout): String? =
+    log.firstOrNull { it.workoutId == workout.id || (it.workoutId == null && it.workoutName == workout.name) }?.date
+
+fun Workout.clearedMarks(): Workout = copy(
+    exercises = exercises.map { ex -> ex.copy(sets = ex.sets.map { it.copy(status = SetStatus.NONE) }) },
+)
