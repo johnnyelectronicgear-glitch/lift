@@ -13,7 +13,10 @@
 4. **Wait for the build** under the repo's *Actions* tab (about 6 minutes). It runs the unit tests,
    builds the release APK and replaces the [`latest` release](../../../../releases/tag/latest)
    with `LIFT-X.Y.Z.apk`.
-5. **Tag it** so the changelog links work: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+5. **Point the changelog at the commit.** At the bottom of CHANGELOG.md, link the version to the
+   compare view between the previous version's commit and this one. (Git tags like `vX.Y.Z`
+   would be nicer. They haven't been used so far, so add them from a normal git setup if you
+   like.)
 6. **Install it on the phone.** See [INSTALLING.md](INSTALLING.md).
 
 Choosing the number: PATCH for fixes, MINOR for new features, MAJOR if a change could lose
