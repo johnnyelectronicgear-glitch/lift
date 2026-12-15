@@ -37,7 +37,9 @@ class ProgramScreen(
                 }),
             ),
         ) {
-            SectionLabel(if (program.id == data.activeProgramId) "Active program · workouts" else "Workouts")
+            val nextId = if (program.id == data.activeProgramId) data.nextUp(program, java.time.LocalDate.now())?.workout?.id else null
+            if (program.id == data.activeProgramId) EmptyNote("This is your active program. The home screen follows it.")
+            SectionLabel("Workouts")
             if (program.workouts.isEmpty()) {
                 EmptyNote("No workouts yet. Tap NEW WORKOUT to add one.")
             }
@@ -49,6 +51,7 @@ class ProgramScreen(
                         plural(w.exercises.size, "exercise"),
                         plural(w.setCount(), "set"),
                     ).joinToString(" · "),
+                    trailing = if (w.id == nextId) "NEXT" else null,
                     onClick = { navigateTo(screenFactory = { WorkoutScreen(it, programId, w.id) }) },
                 )
             }

@@ -33,6 +33,7 @@ class WorkoutScreen(
         LiftPage(
             title = workout.name,
             onBack = { goBack() },
+            breadcrumb = if (program.quick) "Quick workout" else program.name,
             rightButton = LightBarButton.LightIcon(
                 icon = LightIcons.PENCIL,
                 onClick = { showOptions(program, workout, inSession) },
@@ -63,13 +64,15 @@ class WorkoutScreen(
             message = pendingMessage,
             onDismissMessage = { pendingMessage = null },
         ) {
-            SectionLabel(
-                listOfNotNull(
-                    "In progress".takeIf { inSession },
-                    program.name.takeUnless { program.quick },
-                    "${workout.doneCount()}/${workout.setCount()} sets done",
-                ).joinToString(" · "),
-            )
+            if (inSession) {
+                SectionLabel("In progress")
+                SetProgress(workout.doneCount(), workout.setCount())
+            } else if (workout.days.isNotEmpty()) {
+                EmptyNote("Scheduled ${workout.daysLabel()}. Tap START when you begin.")
+            } else {
+                EmptyNote("Tap START when you begin.")
+            }
+            SectionLabel("Exercises")
             if (workout.exercises.isEmpty()) {
                 EmptyNote("No exercises yet. Tap ADD EXERCISE.")
             }
@@ -77,6 +80,7 @@ class WorkoutScreen(
                 ListRow(
                     title = ex.name.ifBlank { "Unnamed exercise" },
                     detail = exerciseSummary(ex),
+                    trailing = if (ex.sets.isEmpty()) null else "${ex.doneCount()}/${ex.sets.size}",
                     onClick = { navigateTo(screenFactory = { ExerciseScreen(it, programId, workoutId, ex.id) }) },
                 )
             }
@@ -132,7 +136,6 @@ class WorkoutScreen(
 /** e.g. "4 sets · 2 done · 185 × 7 (6-8) RPE 8" */
 fun exerciseSummary(ex: Exercise): String {
     val parts = mutableListOf(plural(ex.sets.size, "set"))
-    if (ex.doneCount() > 0) parts += "${ex.doneCount()} done"
     ex.sets.firstOrNull()?.let { parts += it.describe(ex.intensityType) }
     return parts.joinToString(" · ")
 }

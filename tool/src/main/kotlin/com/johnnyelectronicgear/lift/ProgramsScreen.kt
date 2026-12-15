@@ -27,10 +27,8 @@ class ProgramsScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sea
             data.visiblePrograms.forEach { p ->
                 ListRow(
                     title = p.name,
-                    detail = listOfNotNull(
-                        "Active".takeIf { p.id == data.activeProgramId },
-                        plural(p.workouts.size, "workout"),
-                    ).joinToString(" · "),
+                    detail = plural(p.workouts.size, "workout"),
+                    trailing = if (p.id == data.activeProgramId) "ACTIVE" else null,
                     onClick = { navigateTo(screenFactory = { ProgramScreen(it, p.id) }) },
                 )
             }

@@ -38,7 +38,7 @@ A map of the code for whoever picks it up next. Every file mentioned is in
 | `Imports.kt` | Parses an uploaded CSV and merges it into `LiftData`. Pure function, unit-tested. |
 | `ToolEntryPoint.kt` | `@EntryPoint` for the SDK. Declares the **Export** and **Import** folders that the Tool Manager shows. |
 | `Version.kt` | `LIFT_VERSION`, shown in the header. CI checks that it matches `lighttool.toml`. |
-| `Ui.kt` | Shared building blocks: `LiftScreen` (base class with `repo`, `askText`, `confirm`, `chooseOption`), `LiftPage` (top bar, scroll area, bottom bar, message overlay), `ListRow`, `SetRow`, `SectionLabel` and date helpers. |
+| `Ui.kt` | Shared building blocks: `LiftScreen` (base class with `repo`, `askText`, `confirm`, `chooseOption`), `LiftPage` (top bar, breadcrumb, scroll area, bottom bar, message overlay), `Rule`, `ListRow`, `SectionLabel`, `HeroCard`, `SetTable`, `SetProgress` and date helpers. See D-011 for the visual rules. |
 | `CommonScreens.kt` | `ConfirmScreen` (returns true/false) and `OptionsScreen` (returns the picked index). |
 | `HomeScreen.kt` | `@InitialScreen`. Shows the in-progress workout, or next up from the active program, with START/RESUME. Also runs pending imports when shown. |
 | `ProgramsScreen.kt`, `ProgramScreen.kt` | Program list, and one program's workouts. |

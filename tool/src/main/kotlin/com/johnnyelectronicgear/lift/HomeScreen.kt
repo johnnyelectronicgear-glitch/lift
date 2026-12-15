@@ -10,6 +10,8 @@ import androidx.compose.runtime.setValue
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.gridUnitsAsDp
+import androidx.compose.foundation.layout.padding
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import kotlinx.coroutines.Dispatchers
@@ -62,53 +64,61 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
         ) {
             when {
                 sessionWorkout != null && sessionProgram != null -> {
-                    SectionLabel("In progress")
-                    ListRow(
+                    HeroCard(
+                        label = "In progress",
                         title = sessionWorkout.name,
-                        detail = listOfNotNull(
-                            sessionProgram.name.takeUnless { sessionProgram.quick },
-                            "${sessionWorkout.doneCount()}/${sessionWorkout.setCount()} sets done",
-                        ).joinToString(" · "),
+                        lines = listOfNotNull(sessionProgram.name.takeUnless { sessionProgram.quick }),
                         onClick = { openWorkout(sessionProgram.id, sessionWorkout.id) },
-                    )
+                    ) {
+                        SetProgress(sessionWorkout.doneCount(), sessionWorkout.setCount())
+                        ExercisePreview(sessionWorkout)
+                    }
                 }
 
                 active != null && next != null -> {
-                    SectionLabel(
-                        if (active.isRestDay(today)) "Rest day · next up ${next.whenLabel.lowercase()}"
-                        else "Next up · ${next.whenLabel.lowercase()}",
-                    )
-                    ListRow(
+                    val label = when {
+                        active.isRestDay(today) -> "Rest day · next up ${next.whenLabel.lowercase()}"
+                        else -> "Next up · ${next.whenLabel.lowercase()}"
+                    }
+                    HeroCard(
+                        label = label,
                         title = next.workout.name,
-                        detail = listOfNotNull(
+                        lines = listOfNotNull(
                             active.name,
-                            plural(next.workout.exercises.size, "exercise"),
-                            data.lastDone(next.workout)?.let { "last ${prettyDate(it)}" },
-                        ).joinToString(" · "),
+                            "${plural(next.workout.exercises.size, "exercise")} · ${plural(next.workout.setCount(), "set")}",
+                            data.lastDone(next.workout)?.let { "Last done ${prettyDate(it)}" },
+                        ),
                         onClick = { openWorkout(active.id, next.workout.id) },
-                    )
+                    ) {
+                        ExercisePreview(next.workout)
+                    }
                     if (active.workouts.size > 1) {
                         ListRow(
                             title = "Other workouts",
-                            detail = "Pick a different workout from ${active.name}",
+                            detail = "Start a different one from ${active.name}",
                             onClick = { pickOtherWorkout(active) },
                         )
                     }
                 }
 
                 active != null -> {
-                    SectionLabel("Next up")
-                    ListRow(
-                        title = "Add a workout to ${active.name}",
+                    HeroCard(
+                        label = "Next up",
+                        title = "No workouts yet",
+                        lines = listOf("Tap to add one to ${active.name}"),
                         onClick = { navigateTo(screenFactory = { ProgramScreen(it, active.id) }) },
                     )
                 }
 
                 else -> {
-                    SectionLabel("Next up")
-                    EmptyNote(
-                        if (data.visiblePrograms.isEmpty()) "No programs yet. Create one in Programs, or just do a quick workout."
-                        else "Choose an active program: open Programs, pick one, and use its pencil menu.",
+                    HeroCard(
+                        label = "Welcome",
+                        title = "Set up a program",
+                        lines = listOf(
+                            if (data.visiblePrograms.isEmpty()) "Tap here to create your first program, or start a quick workout below."
+                            else "Tap here, open a program, and choose Make active program from its pencil menu.",
+                        ),
+                        onClick = { navigateTo(screenFactory = { ProgramsScreen(it) }) },
                     )
                 }
             }
@@ -116,7 +126,7 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
             if (sessionWorkout == null) {
                 ListRow(
                     title = "Quick workout",
-                    detail = "Log a workout without a program",
+                    detail = "Log a session without a program",
                     onClick = {
                         val (programId, workoutId) = repo.startQuickWorkout()
                         openWorkout(programId, workoutId)
@@ -124,18 +134,20 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
                 )
             }
 
-            SectionLabel("More")
+            SectionLabel("Your training")
             val weekStart = today.with(TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).toString()
             val thisWeek = data.log.count { it.date >= weekStart && it.date <= today.toString() }
             ListRow(
                 title = "Workout log",
-                detail = if (data.log.isEmpty()) "No completed workouts yet"
-                else "$thisWeek this week · ${data.log.size} total",
+                detail = data.log.firstOrNull()?.let { "Last: ${it.workoutName}, ${prettyDate(it.date)}" }
+                    ?: "No completed workouts yet",
+                trailing = if (data.log.isEmpty()) null else "$thisWeek this wk",
                 onClick = { navigateTo(screenFactory = { LogScreen(it) }) },
             )
             ListRow(
                 title = "Programs",
-                detail = active?.let { "Active: ${it.name}" } ?: plural(data.visiblePrograms.size, "program"),
+                detail = active?.let { "Active: ${it.name}" } ?: "None active",
+                trailing = data.visiblePrograms.size.toString(),
                 onClick = { navigateTo(screenFactory = { ProgramsScreen(it) }) },
             )
         }
@@ -156,6 +168,34 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
         }
         chooseOption("Start which workout?", labels) { i ->
             start(program.id, program.workouts[i].id)
+        }
+    }
+}
+
+/** the first few exercises of a workout, one per line, for the home card */
+@androidx.compose.runtime.Composable
+private fun ExercisePreview(workout: Workout) {
+    if (workout.exercises.isEmpty()) return
+    androidx.compose.foundation.layout.Column(
+        modifier = androidx.compose.ui.Modifier.padding(top = 0.5f.gridUnitsAsDp()),
+    ) {
+        Rule()
+        workout.exercises.take(4).forEach { ex ->
+            com.thelightphone.sdk.ui.LightText(
+                text = "${if (ex.sets.isNotEmpty() && ex.doneCount() == ex.sets.size) "✓" else "·"}  " +
+                    "${ex.name}  ${ex.sets.size}×${ex.sets.firstOrNull()?.reps ?: "–"}",
+                variant = com.thelightphone.sdk.ui.LightTextVariant.Detail,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = androidx.compose.ui.Modifier.padding(top = 0.2f.gridUnitsAsDp()),
+            )
+        }
+        if (workout.exercises.size > 4) {
+            com.thelightphone.sdk.ui.LightText(
+                text = "+ ${workout.exercises.size - 4} more",
+                variant = com.thelightphone.sdk.ui.LightTextVariant.Detail,
+                lighten = true,
+            )
         }
     }
 }

@@ -5,6 +5,15 @@ was given up. Newest first. Add an entry when you make a choice someone might la
 
 ---
 
+### D-011 · Visual language: rules, framed hero card, table for sets (2026-12-15)
+**Decision:** Strong 2 px rules frame the top bar and section headings, and light rules separate
+rows. The home screen's next workout is a 2 px framed card with the name in Light's *Subtitle*
+size. Sets are a table, with a filled box for done.
+**Why:** Feedback after a week of use: the next workout didn't stand out, and screens blurred
+together. Everything still uses Light's own type scale, black and white, and grid units, so it
+looks native to LightOS. The extra structure comes from lines and size, not color.
+**Where:** `Rule`, `HeroCard`, `SetTable`, `SetProgress` and `ListRow(trailing)` in `Ui.kt`.
+
 ### D-010 · Ship only arm64 native libraries (2026-12-15)
 **Decision:** `abiFilters = arm64-v8a` in `tool/build.gradle.kts`.
 **Why:** The Light Phone III is 64-bit ARM. The SDK pulls in a QR scanner with native libraries

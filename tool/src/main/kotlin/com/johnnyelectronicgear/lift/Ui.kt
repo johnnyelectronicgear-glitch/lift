@@ -1,14 +1,17 @@
 package com.johnnyelectronicgear.lift
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,12 +19,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightFullscreenModal
 import com.thelightphone.sdk.ui.LightIcons
+import com.thelightphone.sdk.ui.LightProgressBar
 import com.thelightphone.sdk.ui.LightScrollView
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
@@ -75,13 +80,17 @@ abstract class LiftScreen<T>(sealedActivity: SealedLightActivity) : SimpleLightS
     }
 }
 
-/** Standard LIFT page: top bar, scrolling body, optional bottom bar, optional message overlay. */
+/**
+ * Standard LIFT page: top bar, optional breadcrumb, scrolling body, optional bottom bar,
+ * optional message overlay. Thin rules separate the bars from the content.
+ */
 @Composable
 fun LiftPage(
     title: String,
     onBack: (() -> Unit)?,
     rightButton: LightBarButton? = null,
     bottomItems: List<LightBarButton?> = emptyList(),
+    breadcrumb: String? = null,
     message: String? = null,
     onDismissMessage: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
@@ -98,17 +107,36 @@ fun LiftPage(
                     leftButton = onBack?.let { LightBarButton.LightIcon(icon = LightIcons.BACK, onClick = it) },
                     center = LightTopBarCenter.Text(title),
                     rightButton = rightButton,
-                    modifier = Modifier.padding(bottom = 0.5f.gridUnitsAsDp()),
                 )
+                if (breadcrumb != null) {
+                    LightText(
+                        text = breadcrumb,
+                        variant = LightTextVariant.Detail,
+                        lighten = true,
+                        align = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 1f.gridUnitsAsDp())
+                            .padding(bottom = 0.3f.gridUnitsAsDp()),
+                    )
+                }
+                Rule(strong = true, modifier = Modifier.padding(horizontal = 1f.gridUnitsAsDp()))
                 LightScrollView(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
                         .padding(start = 1f.gridUnitsAsDp()),
                 ) {
-                    content()
+                    Column(modifier = Modifier.fillMaxWidth().padding(end = 0.5f.gridUnitsAsDp(), bottom = 1f.gridUnitsAsDp())) {
+                        content()
+                    }
                 }
-                if (bottomItems.isNotEmpty()) LightBottomBar(bottomItems)
+                if (bottomItems.isNotEmpty()) {
+                    Rule(modifier = Modifier.padding(horizontal = 1f.gridUnitsAsDp()))
+                    LightBottomBar(bottomItems)
+                }
             }
             if (message != null) {
                 LightFullscreenModal(message = message, onClose = onDismissMessage)
@@ -117,45 +145,83 @@ fun LiftPage(
     }
 }
 
-/** A tappable list row with an optional second line. */
+/** A horizontal line. Strong rules frame sections; light ones separate rows. */
+@Composable
+fun Rule(strong: Boolean = false, modifier: Modifier = Modifier) {
+    val colors = LightThemeTokens.colors
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(if (strong) 2.dp else 1.dp)
+            .background(if (strong) colors.content else colors.contentSecondary.copy(alpha = 0.45f)),
+    )
+}
+
+/**
+ * A tappable list row: title, optional second line, optional short value on the right
+ * (e.g. "2/4"), a › when it opens something, and a light rule underneath.
+ */
 @Composable
 fun ListRow(
     title: String,
     detail: String? = null,
+    trailing: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .let { m -> if (onClick != null) m.lightClickable(onClick = onClick) else m }
-            .padding(vertical = 0.6f.gridUnitsAsDp()),
+            .padding(vertical = 0.55f.gridUnitsAsDp()),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        LightText(
-            text = title,
-            variant = LightTextVariant.Copy,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (!detail.isNullOrBlank()) {
+        Column(modifier = Modifier.weight(1f)) {
             LightText(
-                text = detail,
-                variant = LightTextVariant.Detail,
-                lighten = true,
+                text = title,
+                variant = LightTextVariant.Copy,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (!detail.isNullOrBlank()) {
+                LightText(
+                    text = detail,
+                    variant = LightTextVariant.Detail,
+                    lighten = true,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (!trailing.isNullOrBlank()) {
+            LightText(
+                text = trailing,
+                variant = LightTextVariant.Detail,
+                lighten = true,
+                modifier = Modifier.padding(start = 0.5f.gridUnitsAsDp()),
+            )
+        }
+        if (onClick != null) {
+            LightText(
+                text = "›",
+                variant = LightTextVariant.Heading,
+                lighten = true,
+                modifier = Modifier.padding(start = 0.5f.gridUnitsAsDp()),
+            )
         }
     }
+    Rule()
 }
 
+/** Small capitals heading with a strong rule under it. */
 @Composable
 fun SectionLabel(text: String) {
     LightText(
         text = text.uppercase(),
-        variant = LightTextVariant.Fine,
+        variant = LightTextVariant.Detail,
         lighten = true,
-        modifier = Modifier.padding(top = 1f.gridUnitsAsDp(), bottom = 0.25f.gridUnitsAsDp()),
+        modifier = Modifier.padding(top = 1.2f.gridUnitsAsDp(), bottom = 0.2f.gridUnitsAsDp()),
     )
+    Rule(strong = true)
 }
 
 @Composable
@@ -164,48 +230,147 @@ fun EmptyNote(text: String) {
         text = text,
         variant = LightTextVariant.Detail,
         lighten = true,
-        modifier = Modifier.padding(vertical = 0.6f.gridUnitsAsDp(), horizontal = 0f.gridUnitsAsDp()),
+        modifier = Modifier.padding(vertical = 0.6f.gridUnitsAsDp()),
     )
 }
 
-/** One set as a row: number and numbers on the left (tap to edit), done mark on the right (tap to cycle). */
+/** "5 / 14 sets done" with a bar underneath. */
 @Composable
-fun SetRow(
-    number: Int,
-    set: WorkoutSet,
-    type: IntensityType,
-    locked: Boolean,
-    onEdit: (() -> Unit)?,
-    onToggleStatus: (() -> Unit)?,
+fun SetProgress(done: Int, total: Int) {
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 0.5f.gridUnitsAsDp())) {
+        LightText(
+            text = "$done / $total sets done",
+            variant = LightTextVariant.Detail,
+            modifier = Modifier.padding(bottom = 0.3f.gridUnitsAsDp()),
+        )
+        LightProgressBar(LightThemeTokens.colors, if (total == 0) 0f else done.toFloat() / total)
+    }
+}
+
+/**
+ * The big framed card at the top of the home screen: a small label ("NEXT UP · TODAY"),
+ * the workout name in large type, and a few lines of detail.
+ */
+@Composable
+fun HeroCard(
+    label: String,
+    title: String,
+    lines: List<String>,
+    onClick: (() -> Unit)?,
+    footer: @Composable ColumnScope.() -> Unit = {},
 ) {
-    Row(
+    val colors = LightThemeTokens.colors
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(end = 1f.gridUnitsAsDp()),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(top = 0.8f.gridUnitsAsDp(), bottom = 0.4f.gridUnitsAsDp())
+            .border(2.dp, colors.content)
+            .let { m -> if (onClick != null) m.lightClickable(onClick = onClick) else m }
+            .padding(horizontal = 0.8f.gridUnitsAsDp(), vertical = 0.7f.gridUnitsAsDp()),
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .let { m -> if (onEdit != null) m.lightClickable(onClick = onEdit) else m }
-                .padding(vertical = 0.6f.gridUnitsAsDp()),
-        ) {
-            LightText(
-                text = "$number.  ${set.describe(type)}",
-                variant = LightTextVariant.Copy,
-                lighten = locked,
-                maxLines = 2,
-            )
-        }
+        LightText(text = label.uppercase(), variant = LightTextVariant.Detail, lighten = true)
         LightText(
-            text = set.status.symbol(),
-            variant = LightTextVariant.Heading,
-            align = TextAlign.Center,
-            modifier = Modifier
-                .widthIn(min = 3f.gridUnitsAsDp())
-                .let { m -> if (onToggleStatus != null) m.lightClickable(onClick = onToggleStatus) else m }
-                .padding(vertical = 0.3f.gridUnitsAsDp()),
+            text = title,
+            variant = LightTextVariant.Subtitle,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(vertical = 0.3f.gridUnitsAsDp()),
         )
+        lines.forEach { line ->
+            LightText(text = line, variant = LightTextVariant.Detail, lighten = true, maxLines = 2)
+        }
+        footer()
+    }
+}
+
+@Composable
+private fun RowScope.Cell(text: String, weight: Float, header: Boolean = false, dim: Boolean = false) {
+    LightText(
+        text = text,
+        variant = if (header) LightTextVariant.Superfine else LightTextVariant.Copy,
+        lighten = header || dim,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(weight),
+    )
+}
+
+/**
+ * Sets as a table: # · WEIGHT · REPS · RANGE · RPE/RIR · done mark.
+ * Tap a row's numbers to edit; tap the mark column to cycle · → ✓ → ✕.
+ */
+@Composable
+fun SetTable(
+    sets: List<WorkoutSet>,
+    type: IntensityType,
+    straightSets: Boolean,
+    onEdit: ((Int) -> Unit)?,
+    onToggleStatus: ((Int) -> Unit)?,
+) {
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 0.6f.gridUnitsAsDp(), bottom = 0.2f.gridUnitsAsDp())) {
+        Cell("#", 1.2f, header = true)
+        Cell("WEIGHT", 3f, header = true)
+        Cell("REPS", 2.2f, header = true)
+        Cell("RANGE", 3f, header = true)
+        Cell(type.name, 2f, header = true)
+        LightText(
+            text = "DONE",
+            variant = LightTextVariant.Superfine,
+            lighten = true,
+            align = TextAlign.Center,
+            modifier = Modifier.weight(2.4f),
+        )
+    }
+    Rule(strong = true)
+    sets.forEachIndexed { i, set ->
+        val locked = straightSets && i > 0
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(11.4f)
+                    .let { m -> if (onEdit != null) m.lightClickable { onEdit(i) } else m }
+                    .padding(vertical = 0.6f.gridUnitsAsDp()),
+            ) {
+                Cell("${i + 1}", 1.2f, dim = true)
+                Cell(set.weight?.trimmed() ?: "–", 3f, dim = locked)
+                Cell(set.reps?.toString() ?: "–", 2.2f, dim = locked)
+                Cell(set.repRange.ifBlank { "–" }, 3f, dim = locked)
+                Cell(set.intensity?.trimmed() ?: "–", 2f, dim = locked)
+            }
+            Box(
+                modifier = Modifier
+                    .weight(2.4f)
+                    .let { m -> if (onToggleStatus != null) m.lightClickable { onToggleStatus(i) } else m }
+                    .padding(vertical = 0.3f.gridUnitsAsDp()),
+                contentAlignment = Alignment.Center,
+            ) {
+                val mark = set.status.symbol()
+                if (set.status == SetStatus.DONE) {
+                    // filled box for done, like the mockup
+                    Box(
+                        modifier = Modifier
+                            .size(1.8f.gridUnitsAsDp())
+                            .background(LightThemeTokens.colors.content),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        LightText(text = mark, variant = LightTextVariant.Copy, color = LightThemeTokens.colors.background)
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(1.8f.gridUnitsAsDp())
+                            .border(1.dp, LightThemeTokens.colors.contentSecondary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        LightText(text = mark, variant = LightTextVariant.Copy, lighten = set.status == SetStatus.NONE)
+                    }
+                }
+            }
+        }
+        Rule()
     }
 }
 

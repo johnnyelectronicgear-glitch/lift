@@ -31,7 +31,7 @@ class DaysScreen(
             LiftPage(title = "Days", onBack = { goBack() }) { EmptyNote("This workout was deleted.") }
             return
         }
-        LiftPage(title = "${workout.name} days", onBack = { goBack() }) {
+        LiftPage(title = "Schedule", onBack = { goBack() }, breadcrumb = workout.name) {
             EmptyNote("The home screen suggests this workout on the days you pick.")
             (1..7).forEach { day ->
                 val on = day in workout.days
@@ -51,6 +51,7 @@ class DaysScreen(
                     )
                     LightText(text = dayName(day), variant = LightTextVariant.Copy)
                 }
+                Rule()
             }
         }
     }

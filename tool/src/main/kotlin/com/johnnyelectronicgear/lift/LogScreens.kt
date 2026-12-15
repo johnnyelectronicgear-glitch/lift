@@ -67,12 +67,7 @@ class FinishScreen(
                 variant = LightTextVariant.Copy,
                 modifier = Modifier.padding(top = 1f.gridUnitsAsDp()),
             )
-            LightText(
-                text = "${plural(workout.exercises.size, "exercise")} · " +
-                    "${workout.doneCount()}/${workout.setCount()} sets marked done",
-                variant = LightTextVariant.Detail,
-                lighten = true,
-            )
+            SetProgress(workout.doneCount(), workout.setCount())
             LightTextField(
                 label = "Date:",
                 value = prettyDate(date),
@@ -127,7 +122,16 @@ class LogScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedAc
                 inMonth.forEach { entry -> EntryRow(entry) }
             } else {
                 if (data.log.isEmpty()) EmptyNote("No completed workouts yet. Finish a workout to log it.")
-                data.log.forEach { entry -> EntryRow(entry) }
+                data.log.groupBy { it.date.take(7) }.forEach { (ym, entries) ->
+                    val label = try {
+                        val m = YearMonth.parse(ym)
+                        "${m.month.getDisplayName(TextStyle.FULL, Locale.US)} ${m.year}"
+                    } catch (e: Exception) {
+                        ym
+                    }
+                    SectionLabel("$label · ${plural(entries.size, "workout")}")
+                    entries.forEach { entry -> EntryRow(entry) }
+                }
             }
         }
     }
@@ -135,9 +139,9 @@ class LogScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedAc
     @Composable
     private fun EntryRow(entry: LogEntry) {
         ListRow(
-            title = "${prettyDate(entry.date)} · ${entry.workoutName}",
-            detail = "${entry.programName} · ${entry.doneCount()}/${entry.setCount()} sets · " +
-                plural(entry.exercises.size, "exercise"),
+            title = entry.workoutName,
+            detail = "${prettyDate(entry.date)} · ${entry.programName}",
+            trailing = "${entry.doneCount()}/${entry.setCount()}",
             onClick = { navigateTo(screenFactory = { LogEntryScreen(it, entry.id) }) },
         )
     }
@@ -180,6 +184,7 @@ fun MonthCalendar(
                 )
             }
         }
+        Rule(strong = true, modifier = Modifier.padding(top = 0.2f.gridUnitsAsDp(), bottom = 0.3f.gridUnitsAsDp()))
         val first = month.atDay(1)
         val leading = first.dayOfWeek.value % 7 // Sunday = 0
         val cells = leading + month.lengthOfMonth()
@@ -242,6 +247,7 @@ class LogEntryScreen(
         LiftPage(
             title = entry.workoutName,
             onBack = { goBack() },
+            breadcrumb = "${prettyDate(entry.date)} · ${entry.programName}",
             rightButton = LightBarButton.LightIcon(icon = LightIcons.TRASH, onClick = {
                 confirm("Delete this log entry from ${prettyDate(entry.date)}?", "DELETE") {
                     repo.deleteLogEntry(entryId)
@@ -249,20 +255,17 @@ class LogEntryScreen(
                 }
             }),
         ) {
-            SectionLabel("${prettyDate(entry.date)} · ${entry.programName}")
+            SetProgress(entry.doneCount(), entry.setCount())
             if (entry.exercises.isEmpty()) EmptyNote("No exercises recorded.")
             entry.exercises.forEach { ex ->
                 SectionLabel(ex.name.ifBlank { "Unnamed exercise" })
-                ex.sets.forEachIndexed { i, set ->
-                    SetRow(
-                        number = i + 1,
-                        set = set,
-                        type = ex.intensityType,
-                        locked = false,
-                        onEdit = null,
-                        onToggleStatus = null,
-                    )
-                }
+                SetTable(
+                    sets = ex.sets,
+                    type = ex.intensityType,
+                    straightSets = false,
+                    onEdit = null,
+                    onToggleStatus = null,
+                )
             }
         }
     }

@@ -10,11 +10,29 @@ must go up by one with every build you install.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15 (versionCode 4)
+
+A visual overhaul: make the next workout obvious, and make screens easier to scan.
+
+### Changed
+- **Home:** the next (or in-progress) workout is a large framed card with the workout name in
+  big type, program, size, last-done date and its first few exercises. An in-progress workout
+  shows a progress bar. The whole card is tappable.
+- **Lines everywhere:** a strong rule under the top bar and under each section heading, a light
+  rule between list rows, and a rule above the bottom buttons.
+- **List rows** show a **›** when they open something, plus a short value on the right
+  (sets done "2/4", "ACTIVE" program, "NEXT" workout, "1 this wk").
+- **Breadcrumbs** under the title (for example "Hypertrophy Block › Upper A") on workout,
+  exercise, set, schedule and log-entry screens.
+- **Sets as a table** (# · weight · reps · range · RPE/RIR · done), like the original
+  mockup. Done is a filled box with ✓, failed is an outlined box with ✕. It's used in both
+  the exercise screen and log entries.
+- **Progress bars** for sets done, on the workout, exercise, finish and log-entry screens.
+- **Workout log list** is grouped by month, with a heading per month.
+
 ### Added
 - Human-friendly docs: this changelog, a LIFT README, and architecture, decision, release,
   install and CSV-format notes in [`docs/lift/`](docs/lift).
-
-### Changed
 - The build no longer runs for documentation-only changes.
 
 ## [0.2.0] - 2026-12-15 (versionCode 3)
@@ -62,7 +80,7 @@ First version on the phone, rebuilt from the summer 2025 HTML mockup.
   versions) and **Import** (upload a CSV in the same format).
 - GitHub Actions workflow that builds the APK and publishes it as the `latest` release.
 
-[Unreleased]: https://github.com/johnnyelectronicgear-glitch/lift/compare/8fa2b3e...main
+[0.3.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/8fa2b3e...main
 [0.2.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/d634dd0...8fa2b3e
 [0.1.1]: https://github.com/johnnyelectronicgear-glitch/lift/compare/0a2e479...d634dd0
 [0.1.0]: https://github.com/johnnyelectronicgear-glitch/lift/commit/0a2e479

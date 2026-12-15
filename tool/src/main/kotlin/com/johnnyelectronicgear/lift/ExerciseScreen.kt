@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightIcons
+import com.thelightphone.sdk.ui.LightText
+import com.thelightphone.sdk.ui.LightTextVariant
 
 /**
  * One exercise and its sets. Tap a set's numbers to edit them; tap the mark on the right to
@@ -21,7 +23,8 @@ class ExerciseScreen(
     @Composable
     override fun Content() {
         val data by repo.data.collectAsState()
-        val workout = data.programs.find { it.id == programId }?.workouts?.find { it.id == workoutId }
+        val program = data.programs.find { it.id == programId }
+        val workout = program?.workouts?.find { it.id == workoutId }
         val ex = workout?.exercises?.find { it.id == exerciseId }
         if (workout == null || ex == null) {
             LiftPage(title = "Exercise", onBack = { goBack() }) { EmptyNote("This exercise was deleted.") }
@@ -32,6 +35,7 @@ class ExerciseScreen(
         LiftPage(
             title = ex.name.ifBlank { "Exercise" },
             onBack = { goBack() },
+            breadcrumb = listOfNotNull(program?.name?.takeUnless { program.quick }, workout.name).joinToString(" › "),
             rightButton = LightBarButton.LightIcon(
                 icon = LightIcons.PENCIL,
                 onClick = { showOptions(ex, position, workout.exercises.size) },
@@ -42,21 +46,23 @@ class ExerciseScreen(
                 }),
             ),
         ) {
-            SectionLabel(
-                "${ex.intensityType.name} · straight sets ${if (ex.straightSets) "on" else "off"} · " +
-                    "${ex.doneCount()}/${ex.sets.size} done",
+            SetProgress(ex.doneCount(), ex.sets.size)
+            LightText(
+                text = "${ex.intensityType.name} · straight sets ${if (ex.straightSets) "on" else "off"} · weight in lbs",
+                variant = LightTextVariant.Detail,
+                lighten = true,
             )
-            if (ex.sets.isEmpty()) EmptyNote("No sets. Tap ADD SET.")
-            ex.sets.forEachIndexed { i, set ->
-                val locked = ex.straightSets && i > 0
-                SetRow(
-                    number = i + 1,
-                    set = set,
+            if (ex.sets.isEmpty()) {
+                EmptyNote("No sets. Tap ADD SET.")
+            } else {
+                SetTable(
+                    sets = ex.sets,
                     type = ex.intensityType,
-                    locked = locked,
-                    onEdit = { navigateTo(screenFactory = { SetScreen(it, programId, workoutId, exerciseId, i) }) },
-                    onToggleStatus = { repo.cycleSetStatus(programId, workoutId, exerciseId, i) },
+                    straightSets = ex.straightSets,
+                    onEdit = { i -> navigateTo(screenFactory = { SetScreen(it, programId, workoutId, exerciseId, i) }) },
+                    onToggleStatus = { i -> repo.cycleSetStatus(programId, workoutId, exerciseId, i) },
                 )
+                EmptyNote("Tap a set's numbers to edit it. Tap the box to mark it done, failed, or clear.")
             }
             if (ex.straightSets && ex.sets.size > 1) {
                 EmptyNote("Straight sets: edit set 1 and the others follow.")

@@ -34,8 +34,9 @@ class SetScreen(
         val type = ex.intensityType.name
 
         LiftPage(
-            title = "${ex.name.ifBlank { "Exercise" }} · set ${index + 1}",
+            title = "Set ${index + 1} of ${ex.sets.size}",
             onBack = { goBack() },
+            breadcrumb = ex.name.ifBlank { "Exercise" },
             bottomItems = listOf(
                 LightBarButton.Text(text = "DELETE SET", onClick = {
                     repo.deleteSet(programId, workoutId, exerciseId, index)
@@ -43,6 +44,7 @@ class SetScreen(
                 }),
             ),
         ) {
+            SectionLabel("Numbers")
             if (locked) EmptyNote("Straight sets are on, so this set copies set 1. Edit set 1 to change it.")
 
             Field("Weight", set.weight?.trimmed().orEmpty(), "lbs", locked) { text ->
