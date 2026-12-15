@@ -1,0 +1,74 @@
+# Decision log
+
+Short records of choices that aren't obvious from the code: what was decided, why, and what
+was given up. Newest first. Add an entry when you make a choice someone might later question.
+
+---
+
+### D-010 · Ship only arm64 native libraries (2026-12-15)
+**Decision:** `abiFilters = arm64-v8a` in `tool/build.gradle.kts`.
+**Why:** The Light Phone III is 64-bit ARM. The SDK pulls in a QR scanner with native libraries
+for four CPU types, and LIFT doesn't use the scanner. This took the APK from 26 MB to 11 MB.
+**Trade-off:** LIFT won't run on an x86 Android emulator. Remove the filter temporarily if you
+need one.
+
+### D-009 · Build a minified *release* APK in CI (2026-12-15)
+**Decision:** CI runs `:tool:assembleRelease`, not `assembleDebug`.
+**Why:** Light's own build server uses `assembleRelease`, so testing the same variant catches
+shrinker (R8) problems early. It also took the APK from 83 MB to 26 MB.
+**Note:** Both variants are signed with the SDK's public development key (see D-004).
+
+### D-008 · Next-up follows a weekday schedule, with rotation as fallback (2026-12-15)
+**Decision:** Each workout can have weekdays. The home screen shows today's workout, or the
+next scheduled day. If no workout in the program has days, it rotates in program order after
+the last one logged.
+**Why:** Johnny trains on fixed weekdays. Rotation keeps the app useful for programs that
+haven't been scheduled.
+
+### D-007 · Quick workouts live in a hidden program (2026-12-15)
+**Decision:** A program flagged `quick = true` holds quick workouts. They're removed when
+finished or stopped, and the program is hidden from lists and exports.
+**Why:** It reuses every existing workout, exercise and set screen and repository function
+unchanged. The alternative, a parallel "ad-hoc workout" type, would have duplicated them.
+
+### D-006 · Log entries are copies, not references (2026-12-15)
+**Decision:** Finishing a workout stores a full copy of its exercises and sets in the log.
+**Why:** Templates change over time (weights go up). History has to show what was actually
+done that day. Entries from 0.2.0 on also store `programId`/`workoutId` so the next-up logic
+can match them even after a rename.
+
+### D-005 · One JSON file, not a database (2026-12-15)
+**Decision:** All data is a single `lift-data.json`, written atomically (temp file, then
+rename) after every change.
+**Why:** The data is small, a few hundred KB even after years. It's a tree
+(program → workout → exercise → set), which maps directly to JSON. A plain file is easy to
+inspect and back up. Room (SQLite) is allowed by the SDK but would add schema and migration
+work for no real benefit at this size.
+**Revisit if:** the log grows large enough that saving gets slow (thousands of sessions).
+
+### D-004 · Sideload with Light's development signing key (2026-12-15)
+**Decision:** Builds are signed with `sdk/keys/lightsdk-dev.jks`, and the phone trusts it through
+the Tool Manager's *Developer Keys* (`docs/sideloading/light_debug_signing_key.txt`).
+**Why:** It's the documented path and needs no secret keys in the repo or CI.
+**Risk:** The key is public, so the phone will trust *any* APK signed with it. Only install
+APKs you built or trust. Publishing to Light's Tool Library would have Light sign it instead.
+
+### D-003 · Import and export through the Tool Manager (2026-12-15)
+**Decision:** Export with a read-only folder of CSV and Markdown files kept up to date on every
+change. Import by uploading a CSV that LIFT merges the next time the home screen opens.
+**Why:** It's the SDK's supported way to move files between phone and computer, with no
+internet and no permissions. CSV opens in any spreadsheet, and Markdown reads well anywhere.
+Import uses the same columns as export, so a file can round-trip.
+
+### D-002 · Build in GitHub Actions; Johnny doesn't run Android Studio (2026-12-13)
+**Decision:** Every push to `main` builds the APK and republishes the `latest` GitHub release.
+**Why:** The owner wanted to test and use the tool without maintaining a local Android build
+setup.
+
+### D-001 · Fork of Light's SDK, tool in `tool/` (2026-12-13)
+**Decision:** The repository is a fork of `lightphone/light-sdk`, and LIFT replaces the sample
+in `tool/`.
+**Why:** Light's README recommends this layout, and its build server expects
+`gradle.properties`, `tool/lighttool.toml`, `tool/build.gradle.kts` and `tool/src/main/` in
+these places. It also makes pulling SDK updates a normal `git merge` (see RELEASING.md).
+The SDK's own release and PR workflows were deleted because they'd try to publish the SDK.

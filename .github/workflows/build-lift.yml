@@ -1,12 +1,16 @@
 name: Build LIFT
 
-# Builds the LIFT tool APK on every push to main and publishes it as the
+# Builds the LIFT tool APK on every code push to main and publishes it as the
 # "latest" GitHub Release, so it can be downloaded and installed on a
-# Light Phone III through the Tool Manager.
+# Light Phone III through the Tool Manager. See docs/lift/RELEASING.md.
 
 on:
   push:
     branches: [main]
+    # documentation-only changes don't need a new APK
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:

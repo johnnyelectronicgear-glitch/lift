@@ -1,0 +1,100 @@
+# LIFT architecture
+
+A map of the code for whoever picks it up next. Every file mentioned is in
+`tool/src/main/kotlin/com/johnnyelectronicgear/lift/` unless the path says otherwise.
+
+## The big picture
+
+```
+ ┌─────────────── Light Phone III (LightOS) ───────────────┐
+ │                                                          │
+ │   Screens (Compose)  ──reads──▶  LiftRepository          │
+ │   HomeScreen, ...    ◀─StateFlow─  (in-memory LiftData)  │
+ │        │  user taps                   │                  │
+ │        └──── repo.addSet(...) ────────┤                  │
+ │                                       ▼ after each change│
+ │                     files/lift-data.json   (the data)    │
+ │                     files/shared/exports/* (CSV + .md)   │
+ │                     files/shared/import/*  (uploaded CSV)│
+ │                                       ▲                  │
+ └───────────────────────────────────────┼──────────────────┘
+                                         │ USB, browser
+                              Tool Manager web page on a computer
+```
+
+- **One source of truth.** `LiftRepository` holds the whole data set (`LiftData`) in a
+  `StateFlow`. Screens collect it and redraw when it changes. There are no per-screen copies.
+- **Every change is a pure function** `LiftData -> LiftData` passed to `update { }`. The new
+  value is published right away, then written to disk in the background.
+- **No network, no permissions.** `lighttool.toml` asks for nothing.
+
+## Files
+
+| File | Role |
+| --- | --- |
+| `Model.kt` | The data classes (`LiftData`, `Program`, `Workout`, `Exercise`, `WorkoutSet`, `LogEntry`, `ActiveSession`), all `@Serializable`. Also small pure helpers such as `nextUp()` (what the home screen suggests), `describe()` (formatting a set) and `syncedToFirstSet()` (straight sets). |
+| `LiftRepository.kt` | The store. Loads and saves JSON, holds every mutation (add/rename/delete, sets, sessions, finish workout), writes exports and processes imports. A singleton per process. |
+| `Exports.kt` | Turns `LiftData` into `programs.csv`, `workout-log.csv`, `programs.md` and `workout-log.md`. |
+| `Imports.kt` | Parses an uploaded CSV and merges it into `LiftData`. Pure function, unit-tested. |
+| `ToolEntryPoint.kt` | `@EntryPoint` for the SDK. Declares the **Export** and **Import** folders that the Tool Manager shows. |
+| `Version.kt` | `LIFT_VERSION`, shown in the header. CI checks that it matches `lighttool.toml`. |
+| `Ui.kt` | Shared building blocks: `LiftScreen` (base class with `repo`, `askText`, `confirm`, `chooseOption`), `LiftPage` (top bar, scroll area, bottom bar, message overlay), `ListRow`, `SetRow`, `SectionLabel` and date helpers. |
+| `CommonScreens.kt` | `ConfirmScreen` (returns true/false) and `OptionsScreen` (returns the picked index). |
+| `HomeScreen.kt` | `@InitialScreen`. Shows the in-progress workout, or next up from the active program, with START/RESUME. Also runs pending imports when shown. |
+| `ProgramsScreen.kt`, `ProgramScreen.kt` | Program list, and one program's workouts. |
+| `WorkoutScreen.kt` | One workout's exercises. START or FINISH, plus the pencil menu (Set days, rename, stop, delete). |
+| `ExerciseScreen.kt` | One exercise's sets. Tap the numbers to edit, tap the mark to cycle done/failed. |
+| `SetScreen.kt` | Edits a single set's fields. |
+| `DaysScreen.kt` | Weekday picker for a workout's schedule. |
+| `LogScreens.kt` | `FinishScreen`, `LogScreen` (calendar and list) with the `MonthCalendar` composable, and `LogEntryScreen`. |
+
+## Data model
+
+```
+LiftData
+├── programs: [Program]
+│     ├── id, name, quick (hidden holder for Quick workouts)
+│     └── workouts: [Workout]
+│           ├── id, name, days [1=Mon … 7=Sun]
+│           └── exercises: [Exercise]
+│                 ├── id, name, intensityType (RPE|RIR), straightSets
+│                 └── sets: [WorkoutSet]  weight?, reps?, repRange, intensity?, status (NONE|DONE|FAILED)
+├── log: [LogEntry]          newest date first; a *copy* of the workout at finish time
+├── activeProgramId?         which program the home screen follows
+├── session?                 the workout in progress (programId, workoutId, startedOn)
+└── nextId                   one counter for every id
+```
+
+**Templates vs. history.** A `Workout` inside a program is the *template*. You edit it, and its
+done/failed marks track the current session. Finishing copies it into a `LogEntry` and clears
+the marks, so later edits to the template never change history.
+
+**Compatibility.** The JSON is read with `ignoreUnknownKeys` and every new field has a
+default. Data written by an older version therefore loads in a newer one. Keep it that way:
+**never rename or remove a serialized field without a migration.**
+
+## Navigation
+
+The SDK has its own back stack (`navigateTo` / `goBack`). Android activities and system back
+aren't used. Screens that return a value (Confirm, Options, Finish) are `LiftScreen<T>`, and
+the caller passes a `resultCallback`. The callback only runs when a result was actually
+returned, so pressing back on a confirm screen does nothing.
+
+## Light SDK constraints to know about
+
+- No `Context`, `Activity`, `Intent`, reflection or `.java` class access in tool code. The
+  build plugin and lint rules reject them (see `plugin/.../LightSdkPlugin.kt`). File access
+  goes through `lightContext.filesDir` and `lightContext.fileShare`.
+- Only allow-listed libraries. LIFT uses nothing beyond what `:sdk:client` already exposes
+  (Compose, coroutines, kotlinx-serialization).
+- The screen is 1080 × 1240. Use Light's components (`LightTopBar`, `LightBottomBar`, which allows
+  at most 3 text buttons, `LightText`, `LightTextField`, `LightScrollView`) and grid units
+  (`1f.gridUnitsAsDp()`), not raw dp.
+- Text entry: `editText(...)` (wrapped by `askText`) opens Light's keyboard full screen.
+
+## Tests
+
+`tool/src/test/.../CsvRoundTripTest.kt` covers the pure logic: CSV export/import round
+trips, re-import behaviour, hand-written CSVs, straight-set syncing, the next-up schedule and
+rotation, and hiding Quick workouts from exports. UI code has no automated tests and is
+checked on the phone.
