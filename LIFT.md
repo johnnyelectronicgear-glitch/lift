@@ -18,7 +18,7 @@ tool's code lives in [`tool/`](tool) (`tool/src/main/kotlin/com/johnnyelectronic
 
 ## Installing a build on your Light Phone III
 
-Every push to `main` builds the app and publishes it as the
+Every push to `main` builds the app (a minified release build, the same kind Light's build server makes) and publishes it as the
 [`latest` release](../../releases/tag/latest).
 
 One-time setup:

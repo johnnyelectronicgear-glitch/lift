@@ -41,13 +41,13 @@ jobs:
         run: ./gradlew :tool:testDebugUnitTest -DlightSdk.toolOnly=true --stacktrace
 
       - name: Build APK
-        run: ./gradlew :tool:assembleDebug -DlightSdk.toolOnly=true --stacktrace
+        run: ./gradlew :tool:assembleRelease -DlightSdk.toolOnly=true --stacktrace
 
       - name: Rename APK
         run: |
           version=$(sed -n 's/^versionName *= *"\(.*\)"/\1/p' tool/lighttool.toml)
           mkdir -p dist
-          cp tool/build/outputs/apk/debug/*.apk "dist/LIFT-${version}.apk"
+          cp tool/build/outputs/apk/release/*.apk "dist/LIFT-${version}.apk"
           echo "VERSION=${version}" >> "$GITHUB_ENV"
 
       - name: Upload build artifact
