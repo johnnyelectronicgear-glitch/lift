@@ -86,7 +86,8 @@ abstract class LiftScreen<T>(sealedActivity: SealedLightActivity) : SimpleLightS
  */
 @Composable
 fun LiftPage(
-    title: String,
+    /** null leaves the middle of the top bar empty (the home screen) */
+    title: String?,
     onBack: (() -> Unit)?,
     rightButton: LightBarButton? = null,
     bottomItems: List<LightBarButton?> = emptyList(),
@@ -105,7 +106,7 @@ fun LiftPage(
             ) {
                 LightTopBar(
                     leftButton = onBack?.let { LightBarButton.LightIcon(icon = LightIcons.BACK, onClick = it) },
-                    center = LightTopBarCenter.Text(title),
+                    center = title?.let { LightTopBarCenter.Text(it) },
                     rightButton = rightButton,
                 )
                 if (breadcrumb != null) {

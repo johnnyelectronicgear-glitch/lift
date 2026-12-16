@@ -156,3 +156,49 @@ class NextUpTest {
         assertEquals(1, csv.trim().lines().size)
     }
 }
+
+class ProgramWeeksTest {
+    private val tuesday = java.time.LocalDate.of(2026, 12, 15)
+
+    @Test
+    fun notStartedIsWeekOne() {
+        val w = Program(1, "P", weeks = 3).weekOn(tuesday)
+        assertEquals(ProgramWeek(1, 3, started = false), w)
+        assertEquals(false, w.finished)
+    }
+
+    @Test
+    fun weeksCountCalendarWeeksFromFirstWorkout() {
+        // started on a Thursday: the following Monday is week 2
+        val p = Program(1, "P", weeks = 3, startedOn = "2026-12-10")
+        assertEquals(1, p.weekOn(java.time.LocalDate.of(2026, 12, 13)).week)
+        assertEquals(2, p.weekOn(tuesday).week)
+        assertEquals("Week 2 of 3", p.weekLabel(tuesday))
+        assertEquals(3, p.weekOn(java.time.LocalDate.of(2026, 12, 27)).week)
+        assertTrue(p.weekOn(java.time.LocalDate.of(2026, 12, 28)).finished)
+    }
+
+    @Test
+    fun programAfterFollowsListOrder() {
+        val a = Program(1, "A"); val b = Program(2, "B"); val q = Program(3, "Quick", quick = true)
+        val data = LiftData(programs = listOf(a, b, q))
+        assertEquals("B", data.programAfter(a)?.name)
+        assertEquals(null, data.programAfter(b))
+    }
+
+    @Test
+    fun weeksRoundTripThroughCsv() {
+        val data = LiftData(
+            programs = listOf(
+                Program(
+                    1, "P",
+                    listOf(Workout(2, "W", listOf(Exercise(3, "E", sets = listOf(WorkoutSet(reps = 5)))))),
+                    weeks = 3,
+                ),
+            ),
+            nextId = 4,
+        )
+        val back = Imports.importCsv(LiftData(), Exports.programsCsv(data)).data
+        assertEquals(3, back.programs.single().weeks)
+    }
+}

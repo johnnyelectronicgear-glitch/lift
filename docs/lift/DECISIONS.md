@@ -5,6 +5,22 @@ was given up. Newest first. Add an entry when you make a choice someone might la
 
 ---
 
+### D-013 · Version and app name live in Settings, not on home (2026-12-16)
+**Decision:** The home screen's top bar has no title, only a gear that opens Settings. Settings
+shows "LIFT / Version X.Y.Z" in small type at the bottom.
+**Why:** Johnny's request. Home is for today's workout; the name and version are rarely needed.
+
+### D-012 · Program length counts calendar weeks from the first logged workout (2026-12-16)
+**Decision:** A program has an optional `weeks`. Its run starts on the first workout logged in
+it (`startedOn`), and week N is the Nth Monday-to-Sunday week from then. After the last week,
+home offers NEXT PROGRAM (the next one in list order, started fresh) or RESTART.
+**Why:** Johnny runs phased programs (MAPS Anabolic, 3 weeks per phase). Starting on the first
+workout, not on import or "make active", means setting things up early doesn't eat into week 1.
+Calendar weeks line up with the weekday schedule. Moving on is a button press, not automatic,
+so a missed week never switches programs behind his back.
+**Not done:** no automatic switch and no deload/repeat logic. Workouts can still be started
+from a finished program.
+
 ### D-011 · Visual language: rules, framed hero card, table for sets (2026-12-15)
 **Decision:** Strong 2 px rules frame the top bar and section headings, and light rules separate
 rows. The home screen's next workout is a 2 px framed card with the name in Light's *Subtitle*

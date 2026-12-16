@@ -66,7 +66,11 @@ object Imports {
                     newWorkouts++
                 }
             }
-            programs[programIndex] = programs[programIndex].copy(workouts = workouts)
+            val weeks = programRows.firstNotNullOfOrNull { it.v("weeks").toIntOrNull()?.takeIf { w -> w > 0 } }
+            programs[programIndex] = programs[programIndex].copy(
+                workouts = workouts,
+                weeks = weeks ?: programs[programIndex].weeks,
+            )
         }
         data = data.copy(programs = programs, nextId = nextId)
 

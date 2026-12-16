@@ -43,11 +43,19 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
         val sessionProgram = session?.let { s -> data.programs.find { it.id == s.programId } }
         val sessionWorkout = session?.let { s -> sessionProgram?.workouts?.find { it.id == s.workoutId } }
         val active = data.activeProgram
-        val next = active?.let { data.nextUp(it, today) }
+        val finished = active?.weekOn(today)?.finished == true
+        val following = active?.let { data.programAfter(it) }
+        val next = active?.takeUnless { finished }?.let { data.nextUp(it, today) }
 
         val bottom: LightBarButton? = when {
             session != null && sessionWorkout != null -> LightBarButton.Text(text = "RESUME", onClick = {
                 openWorkout(session.programId, session.workoutId)
+            })
+            active != null && finished && following != null -> LightBarButton.Text(text = "NEXT PROGRAM", onClick = {
+                repo.startProgramFresh(following.id)
+            })
+            active != null && finished -> LightBarButton.Text(text = "RESTART", onClick = {
+                repo.restartProgram(active.id)
             })
             active != null && next != null -> LightBarButton.Text(text = "START", onClick = {
                 start(active.id, next.workout.id)
@@ -56,8 +64,13 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
         }
 
         LiftPage(
-            title = "LIFT  $LIFT_VERSION",
+            // no title on the home screen (0.4.0); the version lives in Settings
+            title = null,
             onBack = null,
+            rightButton = LightBarButton.LightIcon(
+                icon = com.thelightphone.sdk.ui.LightIcons.SETTINGS,
+                onClick = { navigateTo(screenFactory = { SettingsScreen(it) }) },
+            ),
             bottomItems = listOfNotNull(bottom),
             message = message,
             onDismissMessage = { message = null },
@@ -75,6 +88,19 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
                     }
                 }
 
+                active != null && finished -> {
+                    HeroCard(
+                        label = "Program complete",
+                        title = active.name,
+                        lines = listOfNotNull(
+                            "All ${plural(active.weeks ?: 0, "week")} done",
+                            following?.let { "Up next: ${it.name}" }
+                                ?: "Tap RESTART to run it again, or pick another program",
+                        ),
+                        onClick = { navigateTo(screenFactory = { ProgramScreen(it, active.id) }) },
+                    )
+                }
+
                 active != null && next != null -> {
                     val label = when {
                         active.isRestDay(today) -> "Rest day · next up ${next.whenLabel.lowercase()}"
@@ -85,6 +111,7 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
                         title = next.workout.name,
                         lines = listOfNotNull(
                             active.name,
+                            active.weekLabel(today),
                             "${plural(next.workout.exercises.size, "exercise")} · ${plural(next.workout.setCount(), "set")}",
                             data.lastDone(next.workout)?.let { "Last done ${prettyDate(it)}" },
                         ),
@@ -146,7 +173,9 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
             )
             ListRow(
                 title = "Programs",
-                detail = active?.let { "Active: ${it.name}" } ?: "None active",
+                detail = active?.let { a ->
+                    listOfNotNull("Active: ${a.name}", a.weekLabel(today)?.takeIf { a.startedOn != null }).joinToString(" · ")
+                } ?: "None active",
                 trailing = data.visiblePrograms.size.toString(),
                 onClick = { navigateTo(screenFactory = { ProgramsScreen(it) }) },
             )

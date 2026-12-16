@@ -30,6 +30,10 @@ data class Program(
     val workouts: List<Workout> = emptyList(),
     /** true for the hidden program that holds quick workouts */
     val quick: Boolean = false,
+    /** how many weeks the program runs; null = no set length */
+    val weeks: Int? = null,
+    /** yyyy-MM-dd of the first workout logged in this run of the program; null = not started */
+    val startedOn: String? = null,
 )
 
 @Serializable
@@ -191,3 +195,43 @@ fun LiftData.lastDone(workout: Workout): String? =
 fun Workout.clearedMarks(): Workout = copy(
     exercises = exercises.map { ex -> ex.copy(sets = ex.sets.map { it.copy(status = SetStatus.NONE) }) },
 )
+
+// ── program length (weeks) ───────────────────────────────────────────
+
+/** where a program is in its run, counted in calendar weeks (Monday to Sunday) */
+data class ProgramWeek(val week: Int, val total: Int?, val started: Boolean) {
+    val finished: Boolean get() = total != null && week > total
+}
+
+private fun mondayOf(day: java.time.LocalDate): java.time.LocalDate =
+    day.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY))
+
+/**
+ * Week 1 is the calendar week of the first workout logged in this run, week 2 the next
+ * Monday-to-Sunday, and so on. Before the first workout the program is in week 1, not started.
+ */
+fun Program.weekOn(today: java.time.LocalDate): ProgramWeek {
+    val start = startedOn?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+        ?: return ProgramWeek(1, weeks, started = false)
+    val days = java.time.temporal.ChronoUnit.DAYS.between(mondayOf(start), mondayOf(today))
+    return ProgramWeek((days / 7).toInt().coerceAtLeast(0) + 1, weeks, started = true)
+}
+
+/** e.g. "Week 2 of 3", "3 weeks · starts with your first workout", "Week 4", or null */
+fun Program.weekLabel(today: java.time.LocalDate): String? {
+    val w = weekOn(today)
+    return when {
+        w.finished -> "Finished · ${plural(weeks ?: 0, "week")}"
+        weeks != null && !w.started -> "${plural(weeks, "week")} · starts with your first workout"
+        weeks != null -> "Week ${w.week} of $weeks"
+        w.started -> "Week ${w.week}"
+        else -> null
+    }
+}
+
+/** the program after [program] in the programs list, used when a program finishes */
+fun LiftData.programAfter(program: Program): Program? {
+    val list = visiblePrograms
+    val i = list.indexOfFirst { it.id == program.id }
+    return if (i >= 0) list.getOrNull(i + 1) else null
+}

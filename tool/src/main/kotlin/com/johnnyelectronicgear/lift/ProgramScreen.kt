@@ -39,6 +39,13 @@ class ProgramScreen(
         ) {
             val nextId = if (program.id == data.activeProgramId) data.nextUp(program, java.time.LocalDate.now())?.workout?.id else null
             if (program.id == data.activeProgramId) EmptyNote("This is your active program. The home screen follows it.")
+            ListRow(
+                title = "Length",
+                detail = program.weekLabel(java.time.LocalDate.now())
+                    ?: "No set length. Tap to run it for a number of weeks.",
+                trailing = program.weeks?.let { plural(it, "wk") },
+                onClick = { askWeeks(program) },
+            )
             SectionLabel("Workouts")
             if (program.workouts.isEmpty()) {
                 EmptyNote("No workouts yet. Tap NEW WORKOUT to add one.")
@@ -60,14 +67,28 @@ class ProgramScreen(
 
     private fun showOptions(program: Program) {
         val isActive = repo.data.value.activeProgramId == program.id
+        val list = repo.data.value.visiblePrograms
+        val index = list.indexOfFirst { it.id == program.id }
         val options = listOfNotNull(
             "Make active program".takeUnless { isActive },
+            "Set length (weeks)",
+            "Restart from week 1".takeIf { program.startedOn != null },
+            "Move up in list".takeIf { index > 0 },
+            "Move down in list".takeIf { index in 0 until list.lastIndex },
             "Rename program",
             "Delete program",
         )
         chooseOption(program.name, options) { choice ->
             when (options[choice]) {
                 "Make active program" -> repo.setActiveProgram(programId)
+                "Set length (weeks)" -> askWeeks(program)
+                "Restart from week 1" -> confirm(
+                    "Restart \"${program.name}\" from week 1?\n\nThe week count starts again with " +
+                        "your next workout. Your log is kept.",
+                    "RESTART",
+                ) { repo.restartProgram(programId) }
+                "Move up in list" -> repo.moveProgram(programId, -1)
+                "Move down in list" -> repo.moveProgram(programId, +1)
                 "Rename program" -> askText("Program name", program.name) { name ->
                     if (name.isNotEmpty()) repo.renameProgram(programId, name)
                 }
@@ -80,6 +101,13 @@ class ProgramScreen(
                     goBack()
                 }
             }
+        }
+    }
+
+    private fun askWeeks(program: Program) {
+        askText("Weeks (blank = no limit)", program.weeks?.toString().orEmpty(), autoCapitalize = false) { text ->
+            val weeks = text.toIntOrNull()?.takeIf { it in 1..104 }
+            if (text.isEmpty() || weeks != null) repo.setProgramWeeks(programId, weeks)
         }
     }
 }

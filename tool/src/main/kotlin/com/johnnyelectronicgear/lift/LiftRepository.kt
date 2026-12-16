@@ -74,7 +74,8 @@ class LiftRepository private constructor(
 
     /** imports every CSV waiting in the Tool Manager import folder; returns a summary or null */
     fun importPending(): String? {
-        val files = fileShare.list(Imports.DIR).filter { it.isFile }
+        // sorted by name, so "Phase I", "Phase II", "Phase III" land in the programs list in order
+        val files = fileShare.list(Imports.DIR).filter { it.isFile }.sortedBy { it.name.lowercase() }
         if (files.isEmpty()) return null
         val messages = mutableListOf<String>()
         files.forEach { f ->
@@ -123,6 +124,28 @@ class LiftRepository private constructor(
     }
 
     fun setActiveProgram(programId: Long) = update { it.copy(activeProgramId = programId) }
+
+    /** makes [programId] active and starts it fresh from week 1 */
+    fun startProgramFresh(programId: Long) = update { d ->
+        d.copy(
+            activeProgramId = programId,
+            programs = d.programs.map { if (it.id == programId) it.copy(startedOn = null) else it },
+        )
+    }
+
+    fun setProgramWeeks(programId: Long, weeks: Int?) = updateProgram(programId) { it.copy(weeks = weeks) }
+
+    fun restartProgram(programId: Long) = updateProgram(programId) { it.copy(startedOn = null) }
+
+    /** moves a program up (-1) or down (+1) in the list; the order decides what comes next */
+    fun moveProgram(programId: Long, direction: Int) = update { d ->
+        val visible = d.visiblePrograms.toMutableList()
+        val i = visible.indexOfFirst { it.id == programId }
+        val j = i + direction
+        if (i < 0 || j !in visible.indices) return@update d
+        visible[i] = visible[j].also { visible[j] = visible[i] }
+        d.copy(programs = visible + d.programs.filter { it.quick })
+    }
 
     fun renameProgram(programId: Long, name: String) = updateProgram(programId) { it.copy(name = name) }
 
@@ -321,6 +344,8 @@ class LiftRepository private constructor(
             programs = d.programs.map { p ->
                 if (p.id != programId) p
                 else p.copy(
+                    // the first workout logged starts the program's week count
+                    startedOn = p.startedOn ?: date.takeUnless { p.quick },
                     workouts = p.workouts.mapNotNull { w ->
                         when {
                             w.id != workoutId -> w

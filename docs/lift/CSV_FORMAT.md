@@ -25,6 +25,7 @@ One row per **set**.
 | `rep_range` | `6-8` | free text |
 | `intensity` | `8` | the RPE or RIR value |
 | `days` | `Mon, Thu` | weekdays the workout is scheduled. Any spelling that starts with mo/tu/we/th/fr/sa/su |
+| `weeks` | `3` | how many weeks the program runs (blank = no set length). Read from the first row of the program that has it |
 
 **Import rules:** programs are matched by name (case-insensitive) and created if missing. A
 workout that already exists in that program **has its exercises replaced** by the file's

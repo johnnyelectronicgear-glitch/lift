@@ -9,7 +9,7 @@ object Exports {
 
     val PROGRAM_COLUMNS = listOf(
         "program", "workout", "exercise", "intensity_type", "straight_sets",
-        "set", "weight", "reps", "rep_range", "intensity", "days",
+        "set", "weight", "reps", "rep_range", "intensity", "days", "weeks",
     )
     val LOG_COLUMNS = listOf(
         "date", "program", "workout", "exercise", "intensity_type",
@@ -36,6 +36,7 @@ object Exports {
                                 (i + 1).toString(), s.weight?.trimmed().orEmpty(),
                                 s.reps?.toString().orEmpty(), s.repRange,
                                 s.intensity?.trimmed().orEmpty(), w.daysLabel(),
+                                p.weeks?.toString().orEmpty(),
                             ),
                         )
                     }
@@ -69,6 +70,10 @@ object Exports {
         data.visiblePrograms.forEach { p ->
             appendLine("## ${p.name}")
             appendLine()
+            p.weeks?.let {
+                appendLine("_${plural(it, "week")}_")
+                appendLine()
+            }
             p.workouts.forEach { w ->
                 appendLine("### ${w.name}")
                 appendLine()

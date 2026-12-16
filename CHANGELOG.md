@@ -10,6 +10,29 @@ must go up by one with every build you install.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16 (versionCode 5)
+
+Programs that run for a set number of weeks, and a cleaner home screen.
+
+### Added
+- **Program length in weeks.** Open a program and tap *Length* (or *Set length* in its pencil
+  menu). The week count starts with the first workout you log in it, and counts calendar weeks
+  (Monday to Sunday). Home, the programs list and the program show "Week 2 of 3".
+- **Program complete.** After the last week, home shows a *Program complete* card. **NEXT
+  PROGRAM** makes the next program in your list active and starts it at week 1. If it was the
+  last one, **RESTART** runs it again.
+- **Restart from week 1** and **Move up / down in list** in a program's pencil menu. The list
+  order decides which program comes next.
+- **Settings screen**, from the gear at the top right of home. It shows your data totals, how
+  export and import work, a *Refresh export files* button, and the version near the bottom.
+- `weeks` column in programs.csv (export and import).
+
+### Changed
+- The home screen no longer shows the "LIFT" title or the version number. The version is in
+  Settings.
+- CSV files waiting in the Import folder are imported in name order, so "Phase I, II, III"
+  arrive in that order in the programs list.
+
 ## [0.3.0] - 2026-12-15 (versionCode 4)
 
 A visual overhaul: make the next workout obvious, and make screens easier to scan.
@@ -80,6 +103,7 @@ First version on the phone, rebuilt from the summer 2025 HTML mockup.
   versions) and **Import** (upload a CSV in the same format).
 - GitHub Actions workflow that builds the APK and publishes it as the `latest` release.
 
+[0.4.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/c6a58e2...main
 [0.3.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/8fa2b3e...c6a58e2
 [0.2.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/d634dd0...8fa2b3e
 [0.1.1]: https://github.com/johnnyelectronicgear-glitch/lift/compare/0a2e479...d634dd0

@@ -32,7 +32,7 @@ A map of the code for whoever picks it up next. Every file mentioned is in
 
 | File | Role |
 | --- | --- |
-| `Model.kt` | The data classes (`LiftData`, `Program`, `Workout`, `Exercise`, `WorkoutSet`, `LogEntry`, `ActiveSession`), all `@Serializable`. Also small pure helpers such as `nextUp()` (what the home screen suggests), `describe()` (formatting a set) and `syncedToFirstSet()` (straight sets). |
+| `Model.kt` | The data classes (`LiftData`, `Program`, `Workout`, `Exercise`, `WorkoutSet`, `LogEntry`, `ActiveSession`), all `@Serializable`. Also small pure helpers such as `nextUp()` (what the home screen suggests), `weekOn()`/`weekLabel()` (program length) and `programAfter()`, `describe()` (formatting a set) and `syncedToFirstSet()` (straight sets). |
 | `LiftRepository.kt` | The store. Loads and saves JSON, holds every mutation (add/rename/delete, sets, sessions, finish workout), writes exports and processes imports. A singleton per process. |
 | `Exports.kt` | Turns `LiftData` into `programs.csv`, `workout-log.csv`, `programs.md` and `workout-log.md`. |
 | `Imports.kt` | Parses an uploaded CSV and merges it into `LiftData`. Pure function, unit-tested. |
@@ -40,8 +40,9 @@ A map of the code for whoever picks it up next. Every file mentioned is in
 | `Version.kt` | `LIFT_VERSION`, shown in the header. CI checks that it matches `lighttool.toml`. |
 | `Ui.kt` | Shared building blocks: `LiftScreen` (base class with `repo`, `askText`, `confirm`, `chooseOption`), `LiftPage` (top bar, breadcrumb, scroll area, bottom bar, message overlay), `Rule`, `ListRow`, `SectionLabel`, `HeroCard`, `SetTable`, `SetProgress` and date helpers. See D-011 for the visual rules. |
 | `CommonScreens.kt` | `ConfirmScreen` (returns true/false) and `OptionsScreen` (returns the picked index). |
-| `HomeScreen.kt` | `@InitialScreen`. A big bordered `HeroCard` shows the in-progress workout (with a set progress bar) or next up from the active program, plus a preview of its first exercises, with START/RESUME. Below it: other workouts, quick workout, and a "Your training" section (log with this week's count, programs). Also runs pending imports when shown. |
-| `ProgramsScreen.kt`, `ProgramScreen.kt` | Program list, and one program's workouts. |
+| `HomeScreen.kt` | `@InitialScreen`. No title; a gear at the top right opens Settings. A big bordered `HeroCard` shows the in-progress workout (with a set progress bar) or next up from the active program, plus a preview of its first exercises, with START/RESUME, or a "Program complete" card with NEXT PROGRAM/RESTART once the program's weeks are up. Below it: other workouts, quick workout, and a "Your training" section (log with this week's count, programs). Also runs pending imports when shown. |
+| `ProgramsScreen.kt`, `ProgramScreen.kt` | Program list, and one program's length and workouts, with its options (active, length, restart, move, rename, delete). |
+| `SettingsScreen.kt` | Data totals, export/import notes, refresh exports, and the version at the bottom. |
 | `WorkoutScreen.kt` | One workout's exercises. START or FINISH, plus the pencil menu (Set days, rename, stop, delete). |
 | `ExerciseScreen.kt` | One exercise's sets. Tap the numbers to edit, tap the mark to cycle done/failed. |
 | `SetScreen.kt` | Edits a single set's fields. |
