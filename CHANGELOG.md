@@ -146,7 +146,7 @@ First version on the phone, rebuilt from the summer 2025 HTML mockup.
   versions) and **Import** (upload a CSV in the same format).
 - GitHub Actions workflow that builds the APK and publishes it as the `latest` release.
 
-[0.4.3]: https://github.com/johnnyelectronicgear-glitch/lift/compare/05f9c2f...main
+[0.4.3]: https://github.com/johnnyelectronicgear-glitch/lift/compare/05f9c2f...93d57a9
 [0.4.2]: https://github.com/johnnyelectronicgear-glitch/lift/compare/afa3ec0...05f9c2f
 [0.4.1]: https://github.com/johnnyelectronicgear-glitch/lift/compare/0e55ebf...afa3ec0
 [0.4.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/c6a58e2...0e55ebf
