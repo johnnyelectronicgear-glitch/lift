@@ -44,8 +44,8 @@ A map of the code for whoever picks it up next. Every file mentioned is in
 | `ProgramsScreen.kt`, `ProgramScreen.kt` | Program list, and one program's length and workouts, with its options (active, length, restart, move, rename, delete). |
 | `SettingsScreen.kt` | Data totals, export/import notes, refresh exports, and the version at the bottom. |
 | `WorkoutScreen.kt` | One workout's exercises. START or FINISH, plus the pencil menu (Set days, rename, stop, delete). |
-| `ExerciseScreen.kt` | One exercise's sets. Tap the numbers to edit, tap the mark to cycle done/failed. |
-| `SetScreen.kt` | Edits a single set's fields. |
+| `ExerciseScreen.kt` | One exercise's sets. Tap a number to edit just that field (`editField`), tap # for the set screen, tap the mark to cycle done/failed. |
+| `SetScreen.kt` | All of one set's fields, its done mark, and DELETE SET. Opened from the # column. |
 | `DaysScreen.kt` | Weekday picker for a workout's schedule. |
 | `LogScreens.kt` | `FinishScreen`, `LogScreen` (calendar by default, or a list grouped by month) with the `MonthCalendar` composable, and `LogEntryScreen`. |
 

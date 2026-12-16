@@ -59,13 +59,39 @@ class ExerciseScreen(
                     sets = ex.sets,
                     type = ex.intensityType,
                     straightSets = ex.straightSets,
-                    onEdit = { i -> navigateTo(screenFactory = { SetScreen(it, programId, workoutId, exerciseId, i) }) },
+                    onEditField = { i, field -> editField(ex, i, field) },
+                    onOpenSet = { i -> navigateTo(screenFactory = { SetScreen(it, programId, workoutId, exerciseId, i) }) },
                     onToggleStatus = { i -> repo.cycleSetStatus(programId, workoutId, exerciseId, i) },
                 )
-                EmptyNote("Tap a set's numbers to edit it. Tap the box to mark it done, failed, or clear.")
+                EmptyNote("Tap a number to change just that number. Tap the box to mark the set done, failed, or clear. Tap the set # to delete it.")
             }
             if (ex.straightSets && ex.sets.size > 1) {
-                EmptyNote("Straight sets: edit set 1 and the others follow.")
+                EmptyNote("Straight sets: a number you change applies to every set.")
+            }
+        }
+    }
+
+    /** opens the keyboard for one number of one set; straight sets edit set 1 (all sets follow) */
+    private fun editField(ex: Exercise, index: Int, field: SetField) {
+        val target = if (ex.straightSets) 0 else index
+        val set = ex.sets.getOrNull(target) ?: return
+        val name = if (field == SetField.INTENSITY) ex.intensityType.name else field.label
+        val unit = if (field == SetField.WEIGHT) " (lbs)" else ""
+        val title = if (ex.straightSets && ex.sets.size > 1) "$name$unit, all sets" else "Set ${index + 1} · $name$unit"
+        val current = when (field) {
+            SetField.WEIGHT -> set.weight?.trimmed()
+            SetField.REPS -> set.reps?.toString()
+            SetField.RANGE -> set.repRange
+            SetField.INTENSITY -> set.intensity?.trimmed()
+        }.orEmpty()
+        askText(title, current, autoCapitalize = false) { text ->
+            repo.updateSet(programId, workoutId, exerciseId, target) { s ->
+                when (field) {
+                    SetField.WEIGHT -> s.copy(weight = text.toNumberOrNull())
+                    SetField.REPS -> s.copy(reps = text.toNumberOrNull()?.toInt())
+                    SetField.RANGE -> s.copy(repRange = text)
+                    SetField.INTENSITY -> s.copy(intensity = text.toNumberOrNull())
+                }
             }
         }
     }

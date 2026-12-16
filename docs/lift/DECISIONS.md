@@ -5,6 +5,14 @@ was given up. Newest first. Add an entry when you make a choice someone might la
 
 ---
 
+### D-015 · Set table cells edit a single field (2026-12-16)
+**Decision:** Each number in the set table is its own tap target that opens the keyboard for
+that field only. The # column opens the full set screen. Straight sets edit set 1, so all sets
+follow.
+**Why:** Johnny's feedback: changing one number (say, reps after a set) shouldn't mean opening
+a form for the whole row. Light's keyboard has no number-only mode, so the keyboard is
+the same; only the round trip got shorter.
+
 ### D-014 · App renamed "Workout Log"; code and tool id stay LIFT (2026-12-16)
 **Decision:** The name people see is "Workout Log" (`label` in lighttool.toml and `APP_NAME` in
 Version.kt, checked equal by CI). The tool id, Kotlin package, repository and data file keep

@@ -263,7 +263,8 @@ class LogEntryScreen(
                     sets = ex.sets,
                     type = ex.intensityType,
                     straightSets = false,
-                    onEdit = null,
+                    onEditField = null,
+                    onOpenSet = null,
                     onToggleStatus = null,
                 )
             }

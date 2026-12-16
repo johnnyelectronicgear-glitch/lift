@@ -285,27 +285,41 @@ fun HeroCard(
 }
 
 @Composable
-private fun RowScope.Cell(text: String, weight: Float, header: Boolean = false, dim: Boolean = false) {
+private fun RowScope.Cell(
+    text: String,
+    weight: Float,
+    header: Boolean = false,
+    dim: Boolean = false,
+    onClick: (() -> Unit)? = null,
+) {
     LightText(
         text = text,
         variant = if (header) LightTextVariant.Superfine else LightTextVariant.Copy,
         lighten = header || dim,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.weight(weight),
+        modifier = Modifier
+            .weight(weight)
+            .let { m -> if (onClick != null) m.lightClickable(onClick = onClick) else m }
+            .padding(vertical = if (header) 0.dp else 0.6f.gridUnitsAsDp()),
     )
 }
 
+/** the numbers in a set that can be edited one at a time from the set table */
+enum class SetField(val label: String) { WEIGHT("Weight"), REPS("Reps"), RANGE("Rep range"), INTENSITY("") }
+
 /**
  * Sets as a table: # · WEIGHT · REPS · RANGE · RPE/RIR · done mark.
- * Tap a row's numbers to edit; tap the mark column to cycle · → ✓ → ✕.
+ * Each number is its own tap target, so you edit one field at a time (0.4.2). Tap # for the
+ * whole set (and DELETE SET); tap the mark column to cycle · → ✓ → ✕.
  */
 @Composable
 fun SetTable(
     sets: List<WorkoutSet>,
     type: IntensityType,
     straightSets: Boolean,
-    onEdit: ((Int) -> Unit)?,
+    onEditField: ((Int, SetField) -> Unit)?,
+    onOpenSet: ((Int) -> Unit)?,
     onToggleStatus: ((Int) -> Unit)?,
 ) {
     Row(modifier = Modifier.fillMaxWidth().padding(top = 0.6f.gridUnitsAsDp(), bottom = 0.2f.gridUnitsAsDp())) {
@@ -329,17 +343,13 @@ fun SetTable(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier
-                    .weight(11.4f)
-                    .let { m -> if (onEdit != null) m.lightClickable { onEdit(i) } else m }
-                    .padding(vertical = 0.6f.gridUnitsAsDp()),
-            ) {
-                Cell("${i + 1}", 1.2f, dim = true)
-                Cell(set.weight?.trimmed() ?: "–", 3f, dim = locked)
-                Cell(set.reps?.toString() ?: "–", 2.2f, dim = locked)
-                Cell(set.repRange.ifBlank { "–" }, 3f, dim = locked)
-                Cell(set.intensity?.trimmed() ?: "–", 2f, dim = locked)
+            Row(modifier = Modifier.weight(11.4f)) {
+                fun edit(field: SetField): (() -> Unit)? = onEditField?.let { f -> { f(i, field) } }
+                Cell("${i + 1}", 1.2f, dim = true, onClick = onOpenSet?.let { f -> { f(i) } })
+                Cell(set.weight?.trimmed() ?: "–", 3f, dim = locked, onClick = edit(SetField.WEIGHT))
+                Cell(set.reps?.toString() ?: "–", 2.2f, dim = locked, onClick = edit(SetField.REPS))
+                Cell(set.repRange.ifBlank { "–" }, 3f, dim = locked, onClick = edit(SetField.RANGE))
+                Cell(set.intensity?.trimmed() ?: "–", 2f, dim = locked, onClick = edit(SetField.INTENSITY))
             }
             Box(
                 modifier = Modifier

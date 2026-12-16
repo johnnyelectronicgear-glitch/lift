@@ -10,6 +10,16 @@ must go up by one with every build you install.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-16 (versionCode 7)
+
+### Changed
+- **Edit one number at a time.** In an exercise's set table, tap a weight, reps, range or
+  RPE/RIR value and the keyboard opens for just that number (titled, for example, "Set 2 ·
+  Weight (lbs)"). No more full set screen for a quick change. With straight sets on, the change
+  applies to every set. See D-015.
+- Tap the set **#** to open the full set screen, which is where DELETE SET lives now.
+- Tapping the done box still cycles · → ✓ → ✕.
+
 ## [0.4.1] - 2026-12-16 (versionCode 6)
 
 ### Changed
@@ -116,6 +126,7 @@ First version on the phone, rebuilt from the summer 2025 HTML mockup.
   versions) and **Import** (upload a CSV in the same format).
 - GitHub Actions workflow that builds the APK and publishes it as the `latest` release.
 
+[0.4.2]: https://github.com/johnnyelectronicgear-glitch/lift/compare/afa3ec0...main
 [0.4.1]: https://github.com/johnnyelectronicgear-glitch/lift/compare/0e55ebf...afa3ec0
 [0.4.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/c6a58e2...0e55ebf
 [0.3.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/8fa2b3e...c6a58e2
