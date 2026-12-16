@@ -10,6 +10,26 @@ must go up by one with every build you install.
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-16 (versionCode 8)
+
+Fixes from the first real workout with the app.
+
+### Changed
+- **Straight sets reworked.** Entering a weight or reps on set 1 copies *that* number down to
+  the sets not marked done/failed yet. Range and RPE/RIR are never copied. Every later set can be
+  edited on its own (for a missed lift), and editing it never changes the other sets. See D-017.
+- Imported programs keep each set's numbers exactly as in the CSV.
+
+### Added
+- **NEXT ›** on the exercise screen jumps to the workout's next exercise. BACK still returns to
+  the workout.
+- **Clear exercise** in the exercise's pencil menu, with a confirmation: blanks weight, reps,
+  RPE/RIR, done marks and today's note for every set. The sets and rep ranges stay.
+- **Today's note** on each exercise. It's saved with that day's logged workout (shown in the log
+  entry, the `note` column of workout-log.csv and workout-log.md) and cleared for next time.
+- **Last time** on the exercise screen: the sets and note from the most recent logged session
+  of an exercise with the same name, from any program.
+
 ## [0.4.2] - 2026-12-16 (versionCode 7)
 
 ### Changed
@@ -126,6 +146,7 @@ First version on the phone, rebuilt from the summer 2025 HTML mockup.
   versions) and **Import** (upload a CSV in the same format).
 - GitHub Actions workflow that builds the APK and publishes it as the `latest` release.
 
+[0.4.3]: https://github.com/johnnyelectronicgear-glitch/lift/compare/05f9c2f...main
 [0.4.2]: https://github.com/johnnyelectronicgear-glitch/lift/compare/afa3ec0...05f9c2f
 [0.4.1]: https://github.com/johnnyelectronicgear-glitch/lift/compare/0e55ebf...afa3ec0
 [0.4.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/c6a58e2...0e55ebf

@@ -5,6 +5,21 @@ was given up. Newest first. Add an entry when you make a choice someone might la
 
 ---
 
+### D-018 · Notes are per session; "last time" matches by exercise name across programs (2026-12-16)
+**Decision:** Each exercise has a note that lives only for the current session: it's copied into
+the log when the workout is finished, then cleared. The exercise screen shows the newest logged
+session of an exercise with the same name (case-insensitive), from any program.
+**Why:** Johnny wants to see last session's sets, weights and notes. Matching across programs means
+Phase II's squats show what was done in Phase I. Same-program-only is a small change if
+preferred.
+
+### D-017 · Straight sets copy down only from set 1, only weight/reps, only to unfinished sets (2026-12-16)
+**Decision:** With straight sets on, a weight or reps entry on set 1 is copied to the later sets
+still marked "not done". Range and RPE/RIR aren't copied. Other sets are never locked.
+**Why:** After the first workout: set 1 setting the rest is handy, but a missed lift on set 3
+must be recordable without touching the others, and finished sets must keep what was done.
+Replaces the old rule (later sets mirrored set 1 entirely and couldn't be edited).
+
 ### D-015 · Set table cells edit a single field (2026-12-16)
 **Decision:** Each number in the set table is its own tap target that opens the keyboard for
 that field only. The # column opens the full set screen. Straight sets edit set 1, so all sets

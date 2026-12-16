@@ -139,8 +139,8 @@ object Imports {
             // a row with no set details at all just names the exercise
             .filterNot { it.weight == null && it.reps == null && it.repRange.isBlank() && it.intensity == null && rows.size > 1 }
             .ifEmpty { listOf(WorkoutSet()) }
-        return Exercise(id = id, name = name, intensityType = type, straightSets = straight, sets = sets)
-            .syncedToFirstSet()
+        val note = rows.firstNotNullOfOrNull { it.v("note").takeIf { n -> n.isNotBlank() } }.orEmpty()
+        return Exercise(id = id, name = name, intensityType = type, straightSets = straight, sets = sets, note = note)
     }
 
     /** "Mon, Thu" / "monday thursday" -> [1, 4]; null when the cell is empty */

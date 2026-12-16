@@ -30,7 +30,7 @@ class SetScreen(
             LiftPage(title = "Set", onBack = { goBack() }) { EmptyNote("This set was deleted.") }
             return
         }
-        val locked = ex.straightSets && index > 0
+        val locked = false
         val type = ex.intensityType.name
 
         LiftPage(
@@ -45,7 +45,7 @@ class SetScreen(
             ),
         ) {
             SectionLabel("Numbers")
-            if (locked) EmptyNote("Straight sets are on, so this set copies set 1. Edit set 1 to change it.")
+            if (ex.straightSets && index == 0 && ex.sets.size > 1) EmptyNote("Straight sets: weight and reps you enter here copy down to the sets not done yet.")
 
             Field("Weight", set.weight?.trimmed().orEmpty(), "lbs", locked) { text ->
                 update { it.copy(weight = text.toNumberOrNull()) }

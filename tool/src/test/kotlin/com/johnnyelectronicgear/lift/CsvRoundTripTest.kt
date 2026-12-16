@@ -99,13 +99,48 @@ class CsvRoundTripTest {
     }
 
     @Test
-    fun straightSetsSyncKeepsStatus() {
+    fun straightSetsCopyOnlyChangedFieldToUnfinishedSets() {
         val ex = Exercise(
             id = 1, name = "Squat", straightSets = true,
-            sets = listOf(WorkoutSet(225.0, 5), WorkoutSet(200.0, 3, status = SetStatus.DONE)),
-        ).syncedToFirstSet()
-        assertEquals(225.0, ex.sets[1].weight)
-        assertEquals(SetStatus.DONE, ex.sets[1].status)
+            sets = listOf(
+                WorkoutSet(225.0, 5, "5-8", 8.0),
+                WorkoutSet(200.0, 3, "5-8", 9.0, status = SetStatus.DONE),
+                WorkoutSet(185.0, 6, "8-10", 7.0),
+            ),
+        ).copiedDownFromFirstSet(weight = true, reps = false)
+        assertEquals(200.0, ex.sets[1].weight) // done set keeps its numbers
+        assertEquals(225.0, ex.sets[2].weight)
+        assertEquals(6, ex.sets[2].reps) // reps not copied
+        assertEquals("8-10", ex.sets[2].repRange) // range never copied
+        assertEquals(7.0, ex.sets[2].intensity) // RPE never copied
+    }
+
+    @Test
+    fun clearKeepsSetCountAndRanges() {
+        val ex = Exercise(1, "Squat", sets = listOf(WorkoutSet(225.0, 5, "5-8", 8.0, SetStatus.DONE)), note = "felt heavy").cleared()
+        assertEquals(listOf(WorkoutSet(repRange = "5-8")), ex.sets)
+        assertEquals("", ex.note)
+    }
+
+    @Test
+    fun lastTimeFindsNewestSessionInAnyProgram() {
+        val data = LiftData(
+            log = listOf(
+                LogEntry(2, "2026-12-16", "Phase II", "Day 1", listOf(Exercise(5, "barbell squats", note = "new"))),
+                LogEntry(1, "2026-12-10", "Phase I", "Day 1", listOf(Exercise(4, "Barbell Squats", note = "old"))),
+            ),
+        )
+        assertEquals("new", data.lastTime("Barbell Squats")?.second?.note)
+        assertEquals(null, data.lastTime("Deadlift"))
+    }
+
+    @Test
+    fun logNoteRoundTripsThroughCsv() {
+        val data = LiftData(
+            log = listOf(LogEntry(1, "2026-12-16", "P", "W", listOf(Exercise(2, "E", sets = listOf(WorkoutSet(reps = 5), WorkoutSet(reps = 5)), note = "belt, \"slow\"")))),
+        )
+        val back = Imports.importCsv(LiftData(), Exports.logCsv(data)).data
+        assertEquals("belt, \"slow\"", back.log.single().exercises.single().note)
     }
 }
 

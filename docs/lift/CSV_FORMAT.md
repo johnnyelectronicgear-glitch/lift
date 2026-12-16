@@ -41,6 +41,7 @@ and `days`, plus:
 | --- | --- | --- |
 | `date` | `2026-12-15` | **required for log import**, year-month-day |
 | `status` | `done` | `done` / `failed` / `none` (also ✓ ✕ yes x) |
+| `note` | `belt on set 3` | that day's note for the exercise, on its first set row |
 
 **Import rules:** a file that has a `date` column is treated as a log import. Rows are grouped
 into workouts by date + program + workout. A group that's already in the log (same date,

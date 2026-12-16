@@ -262,11 +262,11 @@ class LogEntryScreen(
                 SetTable(
                     sets = ex.sets,
                     type = ex.intensityType,
-                    straightSets = false,
                     onEditField = null,
                     onOpenSet = null,
                     onToggleStatus = null,
                 )
+                if (ex.note.isNotBlank()) EmptyNote("Note: ${ex.note}")
             }
         }
     }

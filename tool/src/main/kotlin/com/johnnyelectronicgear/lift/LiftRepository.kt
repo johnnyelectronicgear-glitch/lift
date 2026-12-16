@@ -302,9 +302,22 @@ class LiftRepository private constructor(
         index: Int,
         transform: (WorkoutSet) -> WorkoutSet,
     ) = updateExercise(programId, workoutId, exerciseId) { ex ->
-        ex.copy(sets = ex.sets.mapIndexed { i, s -> if (i == index) transform(s) else s })
-            .let { if (index == 0) it.syncedToFirstSet() else it }
+        val before = ex.sets.getOrNull(index)
+        val updated = ex.copy(sets = ex.sets.mapIndexed { i, s -> if (i == index) transform(s) else s })
+        val after = updated.sets.getOrNull(index)
+        // straight sets: only an edit to set 1 copies down, and only the field that changed
+        if (index == 0 && before != null && after != null) {
+            updated.copiedDownFromFirstSet(weight = before.weight != after.weight, reps = before.reps != after.reps)
+        } else {
+            updated
+        }
     }
+
+    fun setExerciseNote(programId: Long, workoutId: Long, exerciseId: Long, note: String) =
+        updateExercise(programId, workoutId, exerciseId) { it.copy(note = note) }
+
+    fun clearExercise(programId: Long, workoutId: Long, exerciseId: Long) =
+        updateExercise(programId, workoutId, exerciseId) { it.cleared() }
 
     /** marking a set starts the workout if nothing is in progress */
     fun cycleSetStatus(programId: Long, workoutId: Long, exerciseId: Long, index: Int) {

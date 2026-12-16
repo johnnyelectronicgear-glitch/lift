@@ -317,7 +317,6 @@ enum class SetField(val label: String) { WEIGHT("Weight"), REPS("Reps"), RANGE("
 fun SetTable(
     sets: List<WorkoutSet>,
     type: IntensityType,
-    straightSets: Boolean,
     onEditField: ((Int, SetField) -> Unit)?,
     onOpenSet: ((Int) -> Unit)?,
     onToggleStatus: ((Int) -> Unit)?,
@@ -338,7 +337,6 @@ fun SetTable(
     }
     Rule(strong = true)
     sets.forEachIndexed { i, set ->
-        val locked = straightSets && i > 0
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -346,10 +344,10 @@ fun SetTable(
             Row(modifier = Modifier.weight(11.4f)) {
                 fun edit(field: SetField): (() -> Unit)? = onEditField?.let { f -> { f(i, field) } }
                 Cell("${i + 1}", 1.2f, dim = true, onClick = onOpenSet?.let { f -> { f(i) } })
-                Cell(set.weight?.trimmed() ?: "–", 3f, dim = locked, onClick = edit(SetField.WEIGHT))
-                Cell(set.reps?.toString() ?: "–", 2.2f, dim = locked, onClick = edit(SetField.REPS))
-                Cell(set.repRange.ifBlank { "–" }, 3f, dim = locked, onClick = edit(SetField.RANGE))
-                Cell(set.intensity?.trimmed() ?: "–", 2f, dim = locked, onClick = edit(SetField.INTENSITY))
+                Cell(set.weight?.trimmed() ?: "–", 3f, onClick = edit(SetField.WEIGHT))
+                Cell(set.reps?.toString() ?: "–", 2.2f, onClick = edit(SetField.REPS))
+                Cell(set.repRange.ifBlank { "–" }, 3f, onClick = edit(SetField.RANGE))
+                Cell(set.intensity?.trimmed() ?: "–", 2f, onClick = edit(SetField.INTENSITY))
             }
             Box(
                 modifier = Modifier

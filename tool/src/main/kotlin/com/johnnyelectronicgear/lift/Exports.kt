@@ -13,7 +13,7 @@ object Exports {
     )
     val LOG_COLUMNS = listOf(
         "date", "program", "workout", "exercise", "intensity_type",
-        "set", "weight", "reps", "rep_range", "intensity", "status",
+        "set", "weight", "reps", "rep_range", "intensity", "status", "note",
     )
 
     fun files(data: LiftData): Map<String, String> = mapOf(
@@ -56,6 +56,7 @@ object Exports {
                             (i + 1).toString(), s.weight?.trimmed().orEmpty(),
                             s.reps?.toString().orEmpty(), s.repRange,
                             s.intensity?.trimmed().orEmpty(), s.status.name.lowercase(),
+                            if (i == 0) ex.note else "",
                         ),
                     )
                 }
@@ -115,6 +116,10 @@ object Exports {
             appendLine("| ${cells.joinToString(" | ") { it.replace("|", "\\|") }} |")
         }
         appendLine()
+        if (withStatus && ex.note.isNotBlank()) {
+            appendLine("> ${ex.note}")
+            appendLine()
+        }
     }
 
     private fun StringBuilder.appendCsvRow(cells: List<String>) {

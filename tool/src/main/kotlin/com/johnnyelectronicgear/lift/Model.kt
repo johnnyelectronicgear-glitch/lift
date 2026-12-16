@@ -56,9 +56,14 @@ data class Exercise(
     val id: Long,
     val name: String,
     val intensityType: IntensityType = IntensityType.RPE,
-    /** when on, every set copies set 1's weight, reps, range and RPE/RIR */
+    /**
+     * When on, a weight or reps entered on set 1 is copied down to the sets not yet marked
+     * done/failed. Every set can still be edited on its own (0.4.3).
+     */
     val straightSets: Boolean = false,
     val sets: List<WorkoutSet> = emptyList(),
+    /** a note for today's session; saved with the logged workout, then cleared (0.4.3) */
+    val note: String = "",
 )
 
 @Serializable
@@ -124,15 +129,39 @@ fun LogEntry.doneCount(): Int = exercises.sumOf { it.doneCount() }
 
 fun plural(n: Int, word: String) = "$n $word${if (n == 1) "" else "s"}"
 
-/** copies set 1's numbers onto every other set, keeping each set's own status */
-fun Exercise.syncedToFirstSet(): Exercise {
+/**
+ * Straight sets: copies set 1's weight and/or reps to the later sets that aren't marked done
+ * or failed yet. Range and RPE/RIR are never copied, and finished sets keep their numbers.
+ */
+fun Exercise.copiedDownFromFirstSet(weight: Boolean = true, reps: Boolean = true): Exercise {
     if (!straightSets || sets.size < 2) return this
     val first = sets.first()
     return copy(
         sets = sets.mapIndexed { i, s ->
-            if (i == 0) s else first.copy(status = s.status)
+            if (i == 0 || s.status != SetStatus.NONE) s
+            else s.copy(
+                weight = if (weight) first.weight else s.weight,
+                reps = if (reps) first.reps else s.reps,
+            )
         },
     )
+}
+
+/** blanks weight, reps, RPE/RIR, marks and today's note; keeps the number of sets and ranges */
+fun Exercise.cleared(): Exercise = copy(
+    sets = sets.map { WorkoutSet(repRange = it.repRange) },
+    note = "",
+)
+
+/** the most recent logged session of an exercise with this name, from any program */
+fun LiftData.lastTime(exerciseName: String): Pair<LogEntry, Exercise>? {
+    val name = exerciseName.trim()
+    if (name.isEmpty()) return null
+    for (entry in log) {
+        val ex = entry.exercises.firstOrNull { it.name.trim().equals(name, ignoreCase = true) } ?: continue
+        return entry to ex
+    }
+    return null
 }
 
 /** programs the person made, without the hidden quick-workout holder */
@@ -193,7 +222,7 @@ fun LiftData.lastDone(workout: Workout): String? =
     log.firstOrNull { it.workoutId == workout.id || (it.workoutId == null && it.workoutName == workout.name) }?.date
 
 fun Workout.clearedMarks(): Workout = copy(
-    exercises = exercises.map { ex -> ex.copy(sets = ex.sets.map { it.copy(status = SetStatus.NONE) }) },
+    exercises = exercises.map { ex -> ex.copy(sets = ex.sets.map { it.copy(status = SetStatus.NONE) }, note = "") },
 )
 
 // ── program length (weeks) ───────────────────────────────────────────
