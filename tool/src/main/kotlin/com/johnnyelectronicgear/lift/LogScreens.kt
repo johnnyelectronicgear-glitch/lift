@@ -75,7 +75,7 @@ class FinishScreen(
                 onClick = {
                     askText("Date (yyyy-mm-dd)", date, autoCapitalize = false) { text ->
                         if (isValidDate(text)) date = text.trim()
-                        else error = "\"$text\" isn't a date LIFT understands.\n\nUse year-month-day, like ${todayIso()}."
+                        else error = "\"$text\" isn't a date $APP_NAME understands.\n\nUse year-month-day, like ${todayIso()}."
                     }
                 },
                 modifier = Modifier

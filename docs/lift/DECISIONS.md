@@ -5,6 +5,13 @@ was given up. Newest first. Add an entry when you make a choice someone might la
 
 ---
 
+### D-014 · App renamed "Workout Log"; code and tool id stay LIFT (2026-12-16)
+**Decision:** The name people see is "Workout Log" (`label` in lighttool.toml and `APP_NAME` in
+Version.kt, checked equal by CI). The tool id, Kotlin package, repository and data file keep
+"lift".
+**Why:** Johnny's request. Changing the tool id would make the phone treat it as a different
+tool: a second install with none of the existing programs or log.
+
 ### D-013 · Version and app name live in Settings, not on home (2026-12-16)
 **Decision:** The home screen's top bar has no title, only a gear that opens Settings. Settings
 shows "LIFT / Version X.Y.Z" in small type at the bottom.

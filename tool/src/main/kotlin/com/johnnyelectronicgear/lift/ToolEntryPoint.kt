@@ -12,14 +12,14 @@ object ToolEntryPoint : LightEntryPoint {
 
     /** What LIFT shows in the Tool Manager in your computer's browser. */
     override fun getToolManagerManifest(): ClientToolManifest = ClientToolManifest(
-        title = "LIFT",
+        title = APP_NAME,
         roots = listOf(
             ClientLeafNode(
                 FileBrowserSpec(
                     label = "Export",
                     path = Exports.DIR,
                     headerText = "Your programs and workout log as CSV (for spreadsheets) and Markdown. " +
-                        "Updated every time something changes in LIFT.",
+                        "Updated every time something changes in $APP_NAME.",
                 ),
                 readOnly = true,
                 canBeBackedUp = true,
@@ -29,7 +29,7 @@ object ToolEntryPoint : LightEntryPoint {
                     label = "Import",
                     path = Imports.DIR,
                     headerText = "Upload a CSV in the same format as programs.csv or workout-log.csv. " +
-                        "LIFT adds it the next time you open the tool.",
+                        "$APP_NAME adds it the next time you open the tool.",
                     buttonText = "Upload CSV",
                 ),
             ),

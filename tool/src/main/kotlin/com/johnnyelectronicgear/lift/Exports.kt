@@ -64,7 +64,7 @@ object Exports {
     }
 
     fun programsMarkdown(data: LiftData): String = buildString {
-        appendLine("# LIFT programs")
+        appendLine("# $APP_NAME: programs")
         appendLine()
         if (data.visiblePrograms.isEmpty()) appendLine("_No programs yet._")
         data.visiblePrograms.forEach { p ->
@@ -87,7 +87,7 @@ object Exports {
     }
 
     fun logMarkdown(data: LiftData): String = buildString {
-        appendLine("# LIFT workout log")
+        appendLine("# $APP_NAME")
         appendLine()
         if (data.log.isEmpty()) appendLine("_No completed workouts yet._")
         data.log.forEach { e ->

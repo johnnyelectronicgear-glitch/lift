@@ -47,6 +47,10 @@ jobs:
           code=$(sed -n 's/^const val LIFT_VERSION = "\(.*\)"/\1/p' tool/src/main/kotlin/com/johnnyelectronicgear/lift/Version.kt)
           echo "lighttool.toml: $toml, Version.kt: $code"
           test "$toml" = "$code"
+          label=$(sed -n 's/^label *= *"\(.*\)"/\1/p' tool/lighttool.toml)
+          name=$(sed -n 's/^const val APP_NAME = "\(.*\)"/\1/p' tool/src/main/kotlin/com/johnnyelectronicgear/lift/Version.kt)
+          echo "label: $label, APP_NAME: $name"
+          test "$label" = "$name"
 
       - name: Unit tests
         run: ./gradlew :tool:testDebugUnitTest -DlightSdk.toolOnly=true --stacktrace
@@ -58,13 +62,13 @@ jobs:
         run: |
           version=$(sed -n 's/^versionName *= *"\(.*\)"/\1/p' tool/lighttool.toml)
           mkdir -p dist
-          cp tool/build/outputs/apk/release/*.apk "dist/LIFT-${version}.apk"
+          cp tool/build/outputs/apk/release/*.apk "dist/Workout-Log-${version}.apk"
           echo "VERSION=${version}" >> "$GITHUB_ENV"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LIFT-${{ env.VERSION }}
+          name: Workout-Log-${{ env.VERSION }}
           path: dist/*.apk
 
       - name: Publish "latest" release
@@ -73,7 +77,7 @@ jobs:
         run: |
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest dist/*.apk \
-            --title "LIFT ${VERSION} (latest build)" \
+            --title "Workout Log ${VERSION} (latest build)" \
             --notes "Built from ${GITHUB_SHA::7}. Download the .apk below and install it with the Tool Manager (see README)." \
             --target "${GITHUB_SHA}" \
             --prerelease

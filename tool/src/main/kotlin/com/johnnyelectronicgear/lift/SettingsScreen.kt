@@ -45,7 +45,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sea
 
             SectionLabel("Export & import")
             EmptyNote(
-                "Connect the phone to Tool Manager. LIFT's Export folder always has your programs " +
+                "Connect the phone to Tool Manager. $APP_NAME's Export folder always has your programs " +
                     "and log as CSV and Markdown. CSVs uploaded to its Import folder are added the " +
                     "next time you open the home screen.",
             )
@@ -59,7 +59,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sea
             )
 
             LightText(
-                text = "LIFT\nVersion $LIFT_VERSION",
+                text = "$APP_NAME\nVersion $LIFT_VERSION",
                 variant = LightTextVariant.Superfine,
                 lighten = true,
                 align = TextAlign.Center,

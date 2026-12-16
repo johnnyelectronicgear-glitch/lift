@@ -12,7 +12,7 @@
 3. **Commit and push to `main`.**
 4. **Wait for the build** under the repo's *Actions* tab (about 6 minutes). It runs the unit tests,
    builds the release APK and replaces the [`latest` release](../../../../releases/tag/latest)
-   with `LIFT-X.Y.Z.apk`.
+   with `Workout-Log-X.Y.Z.apk` (`LIFT-X.Y.Z.apk` before 0.4.1).
 5. **Point the changelog at the commit.** At the bottom of CHANGELOG.md, link the version to the
    compare view between the previous version's commit and this one. (Git tags like `vX.Y.Z`
    would be nicer. They haven't been used so far, so add them from a normal git setup if you

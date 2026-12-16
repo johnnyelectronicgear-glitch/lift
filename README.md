@@ -1,6 +1,7 @@
-# LIFT
+# Workout Log (LIFT)
 
-A simple, offline workout logger for the **Light Phone III**.
+A simple, offline workout logger for the **Light Phone III**, shown on the phone as
+**Workout Log**. It started out as "LIFT", and the code, tool id and this repository still use that name.
 
 LIFT runs as a Light "tool". You set up programs made of workouts, the workouts hold exercises
 and sets, and the home screen tells you what's next. You log sets at the gym, then finish the
@@ -11,7 +12,7 @@ Light's Tool Manager.
 > **Status:** personal-use tool, under active development. It isn't in Light's public Tool
 > Library yet. See [CHANGELOG.md](CHANGELOG.md) for what's in each version.
 
-## What it does (0.4.0)
+## What it does (0.4.1)
 
 - **Home screen built around "what's next".** A big boxed card shows the workout to do today
   (or the one in progress, with a progress bar), its first few exercises, and one START or

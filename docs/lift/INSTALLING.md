@@ -18,7 +18,7 @@
 
 ## Install or update
 
-1. Download the newest `LIFT-X.Y.Z.apk` from the [`latest` release](../../../../releases/tag/latest).
+1. Download the newest `Workout-Log-X.Y.Z.apk` (`LIFT-X.Y.Z.apk` before 0.4.1) from the [`latest` release](../../../../releases/tag/latest).
 2. Connect to the Tool Manager as above, go to **Developer → Upload Tools**, and upload the `.apk`.
 3. After about a minute, LIFT appears in the Toolbox. Its header shows the version number.
 

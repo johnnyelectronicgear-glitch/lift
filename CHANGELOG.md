@@ -10,6 +10,19 @@ must go up by one with every build you install.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-16 (versionCode 6)
+
+### Changed
+- **Renamed to "Workout Log"** on the phone, in the Tool Manager, in Settings and in the
+  Markdown exports. The tool id (`com.johnnyelectronicgear.lift`), the code and this repository
+  keep the LIFT name, so it installs over 0.4.0 and keeps your data. See D-014.
+- The APK is now named `Workout-Log-<version>.apk`.
+
+### Added
+- A **Make active program** row at the top of a program's screen (it was only in the pencil
+  menu before).
+- The build checks that `label` in lighttool.toml matches `APP_NAME` in Version.kt.
+
 ## [0.4.0] - 2026-12-16 (versionCode 5)
 
 Programs that run for a set number of weeks, and a cleaner home screen.
@@ -103,6 +116,7 @@ First version on the phone, rebuilt from the summer 2025 HTML mockup.
   versions) and **Import** (upload a CSV in the same format).
 - GitHub Actions workflow that builds the APK and publishes it as the `latest` release.
 
+[0.4.1]: https://github.com/johnnyelectronicgear-glitch/lift/compare/0e55ebf...main
 [0.4.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/c6a58e2...0e55ebf
 [0.3.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/8fa2b3e...c6a58e2
 [0.2.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/d634dd0...8fa2b3e

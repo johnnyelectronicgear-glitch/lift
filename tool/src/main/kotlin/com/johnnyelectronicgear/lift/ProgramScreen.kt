@@ -39,6 +39,13 @@ class ProgramScreen(
         ) {
             val nextId = if (program.id == data.activeProgramId) data.nextUp(program, java.time.LocalDate.now())?.workout?.id else null
             if (program.id == data.activeProgramId) EmptyNote("This is your active program. The home screen follows it.")
+            if (program.id != data.activeProgramId) {
+                ListRow(
+                    title = "Make active program",
+                    detail = "The home screen will suggest workouts from this program",
+                    onClick = { repo.setActiveProgram(programId) },
+                )
+            }
             ListRow(
                 title = "Length",
                 detail = program.weekLabel(java.time.LocalDate.now())
