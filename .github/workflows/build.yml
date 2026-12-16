@@ -1,8 +1,8 @@
-name: Build LIFT
+name: Build Workout Log
 
-# Builds the LIFT tool APK on every code push to main and publishes it as the
+# Builds the Workout Log tool APK on every code push to main and publishes it as the
 # "latest" GitHub Release, so it can be downloaded and installed on a
-# Light Phone III through the Tool Manager. See docs/lift/RELEASING.md.
+# Light Phone III through the Tool Manager. See docs/workout-log/RELEASING.md.
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: build-lift
+  group: build-workout-log
   cancel-in-progress: true
 
 jobs:
@@ -44,11 +44,11 @@ jobs:
       - name: Check version numbers match
         run: |
           toml=$(sed -n 's/^versionName *= *"\(.*\)"/\1/p' tool/lighttool.toml)
-          code=$(sed -n 's/^const val LIFT_VERSION = "\(.*\)"/\1/p' tool/src/main/kotlin/com/johnnyelectronicgear/lift/Version.kt)
+          code=$(sed -n 's/^const val APP_VERSION = "\(.*\)"/\1/p' tool/src/main/kotlin/com/johnnyelectronicgear/workoutlog/Version.kt)
           echo "lighttool.toml: $toml, Version.kt: $code"
           test "$toml" = "$code"
           label=$(sed -n 's/^label *= *"\(.*\)"/\1/p' tool/lighttool.toml)
-          name=$(sed -n 's/^const val APP_NAME = "\(.*\)"/\1/p' tool/src/main/kotlin/com/johnnyelectronicgear/lift/Version.kt)
+          name=$(sed -n 's/^const val APP_NAME = "\(.*\)"/\1/p' tool/src/main/kotlin/com/johnnyelectronicgear/workoutlog/Version.kt)
           echo "label: $label, APP_NAME: $name"
           test "$label" = "$name"
 

@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -10,7 +10,7 @@ import com.thelightphone.sdk.ui.LightIcons
 class ProgramScreen(
     sealedActivity: SealedLightActivity,
     private val programId: Long,
-) : LiftScreen<Unit>(sealedActivity) {
+) : AppScreen<Unit>(sealedActivity) {
 
     @Composable
     override fun Content() {
@@ -18,11 +18,11 @@ class ProgramScreen(
         val program = data.programs.find { it.id == programId }
         if (program == null) {
             // deleted
-            LiftPage(title = "Program", onBack = { goBack() }) { EmptyNote("This program was deleted.") }
+            AppPage(title = "Program", onBack = { goBack() }) { EmptyNote("This program was deleted.") }
             return
         }
 
-        LiftPage(
+        AppPage(
             title = program.name,
             onBack = { goBack() },
             rightButton = LightBarButton.LightIcon(

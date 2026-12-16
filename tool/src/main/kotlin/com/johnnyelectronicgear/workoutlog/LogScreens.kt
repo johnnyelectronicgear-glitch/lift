@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -36,7 +36,7 @@ class FinishScreen(
     sealedActivity: SealedLightActivity,
     private val programId: Long,
     private val workoutId: Long,
-) : LiftScreen<Boolean>(sealedActivity) {
+) : AppScreen<Boolean>(sealedActivity) {
 
     private var date by mutableStateOf(todayIso())
     private var error by mutableStateOf<String?>(null)
@@ -46,11 +46,11 @@ class FinishScreen(
         val data by repo.data.collectAsState()
         val workout = data.programs.find { it.id == programId }?.workouts?.find { it.id == workoutId }
         if (workout == null) {
-            LiftPage(title = "Finish", onBack = { goBack(false) }) { EmptyNote("This workout was deleted.") }
+            AppPage(title = "Finish", onBack = { goBack(false) }) { EmptyNote("This workout was deleted.") }
             return
         }
 
-        LiftPage(
+        AppPage(
             title = "Finish workout",
             onBack = { goBack(false) },
             bottomItems = listOf(
@@ -88,7 +88,7 @@ class FinishScreen(
 }
 
 /** The workout log, as a newest-first list or a month calendar with a dot on each workout day. */
-class LogScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedActivity) {
+class LogScreen(sealedActivity: SealedLightActivity) : AppScreen<Unit>(sealedActivity) {
 
     private var calendar by mutableStateOf(true)
     private var month by mutableStateOf(YearMonth.now())
@@ -96,7 +96,7 @@ class LogScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedAc
     @Composable
     override fun Content() {
         val data by repo.data.collectAsState()
-        LiftPage(
+        AppPage(
             title = "Workout log",
             onBack = { goBack() },
             rightButton = LightBarButton.Text(
@@ -234,17 +234,17 @@ fun MonthCalendar(
 class LogEntryScreen(
     sealedActivity: SealedLightActivity,
     private val entryId: Long,
-) : LiftScreen<Unit>(sealedActivity) {
+) : AppScreen<Unit>(sealedActivity) {
 
     @Composable
     override fun Content() {
         val data by repo.data.collectAsState()
         val entry = data.log.find { it.id == entryId }
         if (entry == null) {
-            LiftPage(title = "Log", onBack = { goBack() }) { EmptyNote("This log entry was deleted.") }
+            AppPage(title = "Log", onBack = { goBack() }) { EmptyNote("This log entry was deleted.") }
             return
         }
-        LiftPage(
+        AppPage(
             title = entry.workoutName,
             onBack = { goBack() },
             breadcrumb = "${prettyDate(entry.date)} · ${entry.programName}",

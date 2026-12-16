@@ -1,6 +1,6 @@
-# LIFT CSV format
+# Workout Log CSV format
 
-LIFT exports two CSV files and accepts either one back as an import. Files are UTF-8 with
+Workout Log exports two CSV files and accepts either one back as an import. Files are UTF-8 with
 Windows line endings and a header row. Quote a field if it contains a comma, a quote or a
 line break, and double any quotes inside it (standard CSV, the way Excel and Google Sheets
 save it).

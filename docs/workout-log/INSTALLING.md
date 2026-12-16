@@ -1,4 +1,4 @@
-# Installing and updating LIFT on a Light Phone III
+# Installing and updating Workout Log on a Light Phone III
 
 ## What you need
 
@@ -18,21 +18,36 @@
 
 ## Install or update
 
-1. Download the newest `Workout-Log-X.Y.Z.apk` (`LIFT-X.Y.Z.apk` before 0.4.1) from the [`latest` release](../../../../releases/tag/latest).
+1. Download the newest `Workout-Log-X.Y.Z.apk` from the [`latest` release](../../../../releases/tag/latest).
 2. Connect to the Tool Manager as above, go to **Developer → Upload Tools**, and upload the `.apk`.
-3. After about a minute, LIFT appears in the Toolbox. Its header shows the version number.
+3. After about a minute, Workout Log appears in the Toolbox. The version number is at the bottom of its Settings screen (gear icon on home).
 
 **Updating keeps your data.** Just upload the new version over the old one. **Don't uninstall
-first.** Uninstalling deletes LIFT's programs and log. Export a backup first if you ever do need
+first.** Uninstalling deletes Workout Log's programs and log. Export a backup first if you ever do need
 to uninstall (see below).
+
+## Moving from LIFT (versions before 0.5.0)
+
+0.5.0 changed the tool id from `com.johnnyelectronicgear.lift` to
+`com.johnnyelectronicgear.workoutlog`, so the phone treats it as a new tool. Move your data
+across once:
+
+1. In the Tool Manager, open the old tool (**LIFT** or **Workout Log** 0.4.x) and download
+   `programs.csv` and `workout-log.csv` from its **Export** folder.
+2. Uninstall the old tool, then install `Workout-Log-0.5.0.apk` (or newer) as above.
+3. In the Tool Manager, open the new **Workout Log**, go to its **Import** folder and upload both
+   CSVs. Open the tool on the phone; a message lists what was imported.
+4. Open your program and tap **Make active program**. Program lengths come back from the CSV;
+   the week count starts again with your next workout. A workout that was in progress is not
+   carried over.
 
 ## Backups, export and import
 
-In the Tool Manager's main screen, open **LIFT**:
+In the Tool Manager's main screen, open **Workout Log**:
 
 - **Export**: always-current `programs.csv`, `workout-log.csv`, `programs.md` and
   `workout-log.md`. Download them to keep a backup or to look at your training in a spreadsheet.
 - **Import**: upload a CSV (same format as the exports, described in [CSV_FORMAT.md](CSV_FORMAT.md)).
-  It's merged the next time you open LIFT's home screen, and a message shows what was added.
+  It's merged the next time you open Workout Log's home screen, and a message shows what was added.
 
 To restore after a reinstall, import `programs.csv` and then `workout-log.csv`.

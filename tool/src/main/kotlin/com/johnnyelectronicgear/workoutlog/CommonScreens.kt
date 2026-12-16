@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,11 +16,11 @@ class ConfirmScreen(
     sealedActivity: SealedLightActivity,
     private val message: String,
     private val confirmLabel: String,
-) : LiftScreen<Boolean>(sealedActivity) {
+) : AppScreen<Boolean>(sealedActivity) {
 
     @Composable
     override fun Content() {
-        LiftPage(
+        AppPage(
             title = "Confirm",
             onBack = { goBack(false) },
             bottomItems = listOf(LightBarButton.Text(text = confirmLabel, onClick = { goBack(true) })),
@@ -42,11 +42,11 @@ class OptionsScreen(
     sealedActivity: SealedLightActivity,
     private val title: String,
     private val options: List<String>,
-) : LiftScreen<Int>(sealedActivity) {
+) : AppScreen<Int>(sealedActivity) {
 
     @Composable
     override fun Content() {
-        LiftPage(title = title, onBack = { goBack(null) }) {
+        AppPage(title = title, onBack = { goBack(null) }) {
             options.forEachIndexed { i, label ->
                 ListRow(title = label, onClick = { goBack(i) })
             }

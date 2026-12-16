@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,17 +21,17 @@ class DaysScreen(
     sealedActivity: SealedLightActivity,
     private val programId: Long,
     private val workoutId: Long,
-) : LiftScreen<Unit>(sealedActivity) {
+) : AppScreen<Unit>(sealedActivity) {
 
     @Composable
     override fun Content() {
         val data by repo.data.collectAsState()
         val workout = data.programs.find { it.id == programId }?.workouts?.find { it.id == workoutId }
         if (workout == null) {
-            LiftPage(title = "Days", onBack = { goBack() }) { EmptyNote("This workout was deleted.") }
+            AppPage(title = "Days", onBack = { goBack() }) { EmptyNote("This workout was deleted.") }
             return
         }
-        LiftPage(title = "Schedule", onBack = { goBack() }, breadcrumb = workout.name) {
+        AppPage(title = "Schedule", onBack = { goBack() }, breadcrumb = workout.name) {
             EmptyNote("The home screen suggests this workout on the days you pick.")
             (1..7).forEach { day ->
                 val on = day in workout.days

@@ -10,6 +10,19 @@ must go up by one with every build you install.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16 (versionCode 9)
+
+The project is now **Workout Log** everywhere. Versions up to 0.4.3 were called LIFT.
+
+### Changed
+- **New tool id: `com.johnnyelectronicgear.workoutlog`** (was `com.johnnyelectronicgear.lift`).
+  The phone sees this as a new tool, so **move your data with export/import** once; see
+  [Moving from LIFT](docs/workout-log/INSTALLING.md#moving-from-lift-versions-before-050).
+- Code renamed: package `com.johnnyelectronicgear.workoutlog`, `AppData`, `AppRepository`,
+  `AppScreen`, `AppPage`, `APP_VERSION`; data file `workout-log-data.json`.
+- Docs moved to `docs/workout-log/`, the workflow to `.github/workflows/build.yml`, and every
+  link points at the `workout-log` repository. See D-019.
+
 ## [0.4.3] - 2026-12-16 (versionCode 8)
 
 Fixes from the first real workout with the app.
@@ -146,11 +159,12 @@ First version on the phone, rebuilt from the summer 2025 HTML mockup.
   versions) and **Import** (upload a CSV in the same format).
 - GitHub Actions workflow that builds the APK and publishes it as the `latest` release.
 
-[0.4.3]: https://github.com/johnnyelectronicgear-glitch/lift/compare/05f9c2f...93d57a9
-[0.4.2]: https://github.com/johnnyelectronicgear-glitch/lift/compare/afa3ec0...05f9c2f
-[0.4.1]: https://github.com/johnnyelectronicgear-glitch/lift/compare/0e55ebf...afa3ec0
-[0.4.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/c6a58e2...0e55ebf
-[0.3.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/8fa2b3e...c6a58e2
-[0.2.0]: https://github.com/johnnyelectronicgear-glitch/lift/compare/d634dd0...8fa2b3e
-[0.1.1]: https://github.com/johnnyelectronicgear-glitch/lift/compare/0a2e479...d634dd0
-[0.1.0]: https://github.com/johnnyelectronicgear-glitch/lift/commit/0a2e479
+[0.5.0]: https://github.com/johnnyelectronicgear-glitch/workout-log/compare/2799d06...main
+[0.4.3]: https://github.com/johnnyelectronicgear-glitch/workout-log/compare/05f9c2f...93d57a9
+[0.4.2]: https://github.com/johnnyelectronicgear-glitch/workout-log/compare/afa3ec0...05f9c2f
+[0.4.1]: https://github.com/johnnyelectronicgear-glitch/workout-log/compare/0e55ebf...afa3ec0
+[0.4.0]: https://github.com/johnnyelectronicgear-glitch/workout-log/compare/c6a58e2...0e55ebf
+[0.3.0]: https://github.com/johnnyelectronicgear-glitch/workout-log/compare/8fa2b3e...c6a58e2
+[0.2.0]: https://github.com/johnnyelectronicgear-glitch/workout-log/compare/d634dd0...8fa2b3e
+[0.1.1]: https://github.com/johnnyelectronicgear-glitch/workout-log/compare/0a2e479...d634dd0
+[0.1.0]: https://github.com/johnnyelectronicgear-glitch/workout-log/commit/0a2e479

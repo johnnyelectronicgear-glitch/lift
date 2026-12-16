@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import com.thelightphone.sdk.EntryPoint
 import com.thelightphone.sdk.LightEntryPoint
@@ -10,7 +10,7 @@ import com.thelightphone.toolmanager.UploadSpec
 @EntryPoint
 object ToolEntryPoint : LightEntryPoint {
 
-    /** What LIFT shows in the Tool Manager in your computer's browser. */
+    /** What Workout Log shows in the Tool Manager in your computer's browser. */
     override fun getToolManagerManifest(): ClientToolManifest = ClientToolManifest(
         title = APP_NAME,
         roots = listOf(

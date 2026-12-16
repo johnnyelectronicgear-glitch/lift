@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 /**
  * Reads CSV files uploaded through the Tool Manager's import folder.
@@ -14,9 +14,9 @@ package com.johnnyelectronicgear.lift
 object Imports {
     const val DIR = "import"
 
-    class Result(val data: LiftData, val summary: String)
+    class Result(val data: AppData, val summary: String)
 
-    fun importCsv(data: LiftData, text: String): Result {
+    fun importCsv(data: AppData, text: String): Result {
         val rows = parseCsv(text.removePrefix("﻿")).filter { row -> row.any { it.isNotBlank() } }
         if (rows.isEmpty()) return Result(data, "file was empty")
         val header = rows.first().map { it.trim().lowercase().replace(' ', '_') }
@@ -32,7 +32,7 @@ object Imports {
 
     // ── programs ─────────────────────────────────────────────────────
 
-    private fun importPrograms(start: LiftData, records: List<Map<String, String>>): Result {
+    private fun importPrograms(start: AppData, records: List<Map<String, String>>): Result {
         var data = start
         var nextId = data.nextId
         var newWorkouts = 0
@@ -84,7 +84,7 @@ object Imports {
 
     private val DATE = Regex("""\d{4}-\d{2}-\d{2}""")
 
-    private fun importLog(start: LiftData, records: List<Map<String, String>>): Result {
+    private fun importLog(start: AppData, records: List<Map<String, String>>): Result {
         var nextId = start.nextId
         val log = start.log.toMutableList()
         var added = 0

@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,9 +41,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Base for every LIFT screen: gives access to the shared data store. */
-abstract class LiftScreen<T>(sealedActivity: SealedLightActivity) : SimpleLightScreen<T>(sealedActivity) {
-    protected val repo: LiftRepository by lazy { LiftRepository.get(lightContext) }
+/** Base for every Workout Log screen: gives access to the shared data store. */
+abstract class AppScreen<T>(sealedActivity: SealedLightActivity) : SimpleLightScreen<T>(sealedActivity) {
+    protected val repo: AppRepository by lazy { AppRepository.get(lightContext) }
 
     /** asks for a line of text with the Light keyboard; [onDone] only runs if they submit */
     protected fun askText(
@@ -81,11 +81,11 @@ abstract class LiftScreen<T>(sealedActivity: SealedLightActivity) : SimpleLightS
 }
 
 /**
- * Standard LIFT page: top bar, optional breadcrumb, scrolling body, optional bottom bar,
+ * Standard Workout Log page: top bar, optional breadcrumb, scrolling body, optional bottom bar,
  * optional message overlay. Thin rules separate the bars from the content.
  */
 @Composable
-fun LiftPage(
+fun AppPage(
     /** null leaves the middle of the top bar empty (the home screen) */
     title: String?,
     onBack: (() -> Unit)?,

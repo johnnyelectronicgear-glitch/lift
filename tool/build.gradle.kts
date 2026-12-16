@@ -44,7 +44,7 @@ android {
         manifestPlaceholders["sdkVersion"] = property("sdkVersion") as String
 
         // The Light Phone III is 64-bit ARM; leaving out other CPUs' native libraries
-        // (pulled in by the SDK's QR scanner, which LIFT doesn't use) halves the APK.
+        // (pulled in by the SDK's QR scanner, which Workout Log doesn't use) halves the APK.
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 

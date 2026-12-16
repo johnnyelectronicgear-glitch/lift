@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 /**
  * Builds the files offered for download in the Tool Manager. Both CSVs can be uploaded again
@@ -16,14 +16,14 @@ object Exports {
         "set", "weight", "reps", "rep_range", "intensity", "status", "note",
     )
 
-    fun files(data: LiftData): Map<String, String> = mapOf(
+    fun files(data: AppData): Map<String, String> = mapOf(
         "programs.csv" to programsCsv(data),
         "workout-log.csv" to logCsv(data),
         "programs.md" to programsMarkdown(data),
         "workout-log.md" to logMarkdown(data),
     )
 
-    fun programsCsv(data: LiftData): String = buildString {
+    fun programsCsv(data: AppData): String = buildString {
         appendCsvRow(PROGRAM_COLUMNS)
         data.visiblePrograms.forEach { p ->
             p.workouts.forEach { w ->
@@ -45,7 +45,7 @@ object Exports {
         }
     }
 
-    fun logCsv(data: LiftData): String = buildString {
+    fun logCsv(data: AppData): String = buildString {
         appendCsvRow(LOG_COLUMNS)
         data.log.forEach { e ->
             e.exercises.forEach { ex ->
@@ -64,7 +64,7 @@ object Exports {
         }
     }
 
-    fun programsMarkdown(data: LiftData): String = buildString {
+    fun programsMarkdown(data: AppData): String = buildString {
         appendLine("# $APP_NAME: programs")
         appendLine()
         if (data.visiblePrograms.isEmpty()) appendLine("_No programs yet._")
@@ -87,7 +87,7 @@ object Exports {
         }
     }
 
-    fun logMarkdown(data: LiftData): String = buildString {
+    fun logMarkdown(data: AppData): String = buildString {
         appendLine("# $APP_NAME")
         appendLine()
         if (data.log.isEmpty()) appendLine("_No completed workouts yet._")

@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -22,7 +22,7 @@ class ExerciseScreen(
     private val programId: Long,
     private val workoutId: Long,
     firstExerciseId: Long,
-) : LiftScreen<Unit>(sealedActivity) {
+) : AppScreen<Unit>(sealedActivity) {
 
     /** which exercise is showing; NEXT changes it without stacking another screen */
     private var exerciseId by mutableStateOf(firstExerciseId)
@@ -34,12 +34,12 @@ class ExerciseScreen(
         val workout = program?.workouts?.find { it.id == workoutId }
         val ex = workout?.exercises?.find { it.id == exerciseId }
         if (workout == null || ex == null) {
-            LiftPage(title = "Exercise", onBack = { goBack() }) { EmptyNote("This exercise was deleted.") }
+            AppPage(title = "Exercise", onBack = { goBack() }) { EmptyNote("This exercise was deleted.") }
             return
         }
         val position = workout.exercises.indexOfFirst { it.id == exerciseId }
 
-        LiftPage(
+        AppPage(
             title = ex.name.ifBlank { "Exercise" },
             onBack = { goBack() },
             breadcrumb = listOfNotNull(program?.name?.takeUnless { program.quick }, workout.name).joinToString(" › "),

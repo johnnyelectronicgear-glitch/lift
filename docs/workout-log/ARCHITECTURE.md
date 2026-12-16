@@ -1,19 +1,19 @@
-# LIFT architecture
+# Workout Log architecture
 
 A map of the code for whoever picks it up next. Every file mentioned is in
-`tool/src/main/kotlin/com/johnnyelectronicgear/lift/` unless the path says otherwise.
+`tool/src/main/kotlin/com/johnnyelectronicgear/workoutlog/` unless the path says otherwise.
 
 ## The big picture
 
 ```
  ┌─────────────── Light Phone III (LightOS) ───────────────┐
  │                                                          │
- │   Screens (Compose)  ──reads──▶  LiftRepository          │
- │   HomeScreen, ...    ◀─StateFlow─  (in-memory LiftData)  │
+ │   Screens (Compose)  ──reads──▶  AppRepository          │
+ │   HomeScreen, ...    ◀─StateFlow─  (in-memory AppData)  │
  │        │  user taps                   │                  │
  │        └──── repo.addSet(...) ────────┤                  │
  │                                       ▼ after each change│
- │                     files/lift-data.json   (the data)    │
+ │                     files/workout-log-data.json   (the data)    │
  │                     files/shared/exports/* (CSV + .md)   │
  │                     files/shared/import/*  (uploaded CSV)│
  │                                       ▲                  │
@@ -22,9 +22,9 @@ A map of the code for whoever picks it up next. Every file mentioned is in
                               Tool Manager web page on a computer
 ```
 
-- **One source of truth.** `LiftRepository` holds the whole data set (`LiftData`) in a
+- **One source of truth.** `AppRepository` holds the whole data set (`AppData`) in a
   `StateFlow`. Screens collect it and redraw when it changes. There are no per-screen copies.
-- **Every change is a pure function** `LiftData -> LiftData` passed to `update { }`. The new
+- **Every change is a pure function** `AppData -> AppData` passed to `update { }`. The new
   value is published right away, then written to disk in the background.
 - **No network, no permissions.** `lighttool.toml` asks for nothing.
 
@@ -32,13 +32,13 @@ A map of the code for whoever picks it up next. Every file mentioned is in
 
 | File | Role |
 | --- | --- |
-| `Model.kt` | The data classes (`LiftData`, `Program`, `Workout`, `Exercise`, `WorkoutSet`, `LogEntry`, `ActiveSession`), all `@Serializable`. Also small pure helpers such as `nextUp()` (what the home screen suggests), `weekOn()`/`weekLabel()` (program length) and `programAfter()`, `describe()` (formatting a set) and `syncedToFirstSet()` (straight sets). |
-| `LiftRepository.kt` | The store. Loads and saves JSON, holds every mutation (add/rename/delete, sets, sessions, finish workout), writes exports and processes imports. A singleton per process. |
-| `Exports.kt` | Turns `LiftData` into `programs.csv`, `workout-log.csv`, `programs.md` and `workout-log.md`. |
-| `Imports.kt` | Parses an uploaded CSV and merges it into `LiftData`. Pure function, unit-tested. |
+| `Model.kt` | The data classes (`AppData`, `Program`, `Workout`, `Exercise`, `WorkoutSet`, `LogEntry`, `ActiveSession`), all `@Serializable`. Also small pure helpers such as `nextUp()` (what the home screen suggests), `weekOn()`/`weekLabel()` (program length) and `programAfter()`, `describe()` (formatting a set) and `syncedToFirstSet()` (straight sets). |
+| `AppRepository.kt` | The store. Loads and saves JSON, holds every mutation (add/rename/delete, sets, sessions, finish workout), writes exports and processes imports. A singleton per process. |
+| `Exports.kt` | Turns `AppData` into `programs.csv`, `workout-log.csv`, `programs.md` and `workout-log.md`. |
+| `Imports.kt` | Parses an uploaded CSV and merges it into `AppData`. Pure function, unit-tested. |
 | `ToolEntryPoint.kt` | `@EntryPoint` for the SDK. Declares the **Export** and **Import** folders that the Tool Manager shows. |
-| `Version.kt` | `LIFT_VERSION`, shown in the header. CI checks that it matches `lighttool.toml`. |
-| `Ui.kt` | Shared building blocks: `LiftScreen` (base class with `repo`, `askText`, `confirm`, `chooseOption`), `LiftPage` (top bar, breadcrumb, scroll area, bottom bar, message overlay), `Rule`, `ListRow`, `SectionLabel`, `HeroCard`, `SetTable`, `SetProgress` and date helpers. See D-011 for the visual rules. |
+| `Version.kt` | `APP_VERSION` and `APP_NAME`, shown in Settings. CI checks that they match `versionName` and `label` in `lighttool.toml`. |
+| `Ui.kt` | Shared building blocks: `AppScreen` (base class with `repo`, `askText`, `confirm`, `chooseOption`), `AppPage` (top bar, breadcrumb, scroll area, bottom bar, message overlay), `Rule`, `ListRow`, `SectionLabel`, `HeroCard`, `SetTable`, `SetProgress` and date helpers. See D-011 for the visual rules. |
 | `CommonScreens.kt` | `ConfirmScreen` (returns true/false) and `OptionsScreen` (returns the picked index). |
 | `HomeScreen.kt` | `@InitialScreen`. No title; a gear at the top right opens Settings. A big bordered `HeroCard` shows the in-progress workout (with a set progress bar) or next up from the active program, plus a preview of its first exercises, with START/RESUME, or a "Program complete" card with NEXT PROGRAM/RESTART once the program's weeks are up. Below it: other workouts, quick workout, and a "Your training" section (log with this week's count, programs). Also runs pending imports when shown. |
 | `ProgramsScreen.kt`, `ProgramScreen.kt` | Program list, and one program's length and workouts, with its options (active, length, restart, move, rename, delete). |
@@ -52,7 +52,7 @@ A map of the code for whoever picks it up next. Every file mentioned is in
 ## Data model
 
 ```
-LiftData
+AppData
 ├── programs: [Program]
 │     ├── id, name, quick (hidden holder for Quick workouts)
 │     └── workouts: [Workout]
@@ -77,7 +77,7 @@ default. Data written by an older version therefore loads in a newer one. Keep i
 ## Navigation
 
 The SDK has its own back stack (`navigateTo` / `goBack`). Android activities and system back
-aren't used. Screens that return a value (Confirm, Options, Finish) are `LiftScreen<T>`, and
+aren't used. Screens that return a value (Confirm, Options, Finish) are `AppScreen<T>`, and
 the caller passes a `resultCallback`. The callback only runs when a result was actually
 returned, so pressing back on a confirm screen does nothing.
 
@@ -86,7 +86,7 @@ returned, so pressing back on a confirm screen does nothing.
 - No `Context`, `Activity`, `Intent`, reflection or `.java` class access in tool code. The
   build plugin and lint rules reject them (see `plugin/.../LightSdkPlugin.kt`). File access
   goes through `lightContext.filesDir` and `lightContext.fileShare`.
-- Only allow-listed libraries. LIFT uses nothing beyond what `:sdk:client` already exposes
+- Only allow-listed libraries. Workout Log uses nothing beyond what `:sdk:client` already exposes
   (Compose, coroutines, kotlinx-serialization).
 - The screen is 1080 × 1240. Use Light's components (`LightTopBar`, `LightBottomBar`, which allows
   at most 3 text buttons, `LightText`, `LightTextField`, `LightScrollView`) and grid units

@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,7 +18,7 @@ class SetScreen(
     private val workoutId: Long,
     private val exerciseId: Long,
     private val index: Int,
-) : LiftScreen<Unit>(sealedActivity) {
+) : AppScreen<Unit>(sealedActivity) {
 
     @Composable
     override fun Content() {
@@ -27,13 +27,13 @@ class SetScreen(
             ?.exercises?.find { it.id == exerciseId }
         val set = ex?.sets?.getOrNull(index)
         if (ex == null || set == null) {
-            LiftPage(title = "Set", onBack = { goBack() }) { EmptyNote("This set was deleted.") }
+            AppPage(title = "Set", onBack = { goBack() }) { EmptyNote("This set was deleted.") }
             return
         }
         val locked = false
         val type = ex.intensityType.name
 
-        LiftPage(
+        AppPage(
             title = "Set ${index + 1} of ${ex.sets.size}",
             onBack = { goBack() },
             breadcrumb = ex.name.ifBlank { "Exercise" },

@@ -1,10 +1,10 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import kotlinx.serialization.Serializable
 
-/** Everything LIFT stores on the phone, saved as one JSON file. */
+/** Everything Workout Log stores on the phone, saved as one JSON file. */
 @Serializable
-data class LiftData(
+data class AppData(
     val programs: List<Program> = emptyList(),
     /** completed workouts, newest date first */
     val log: List<LogEntry> = emptyList(),
@@ -154,7 +154,7 @@ fun Exercise.cleared(): Exercise = copy(
 )
 
 /** the most recent logged session of an exercise with this name, from any program */
-fun LiftData.lastTime(exerciseName: String): Pair<LogEntry, Exercise>? {
+fun AppData.lastTime(exerciseName: String): Pair<LogEntry, Exercise>? {
     val name = exerciseName.trim()
     if (name.isEmpty()) return null
     for (entry in log) {
@@ -165,9 +165,9 @@ fun LiftData.lastTime(exerciseName: String): Pair<LogEntry, Exercise>? {
 }
 
 /** programs the person made, without the hidden quick-workout holder */
-val LiftData.visiblePrograms: List<Program> get() = programs.filterNot { it.quick }
+val AppData.visiblePrograms: List<Program> get() = programs.filterNot { it.quick }
 
-val LiftData.activeProgram: Program?
+val AppData.activeProgram: Program?
     get() = programs.find { it.id == activeProgramId && !it.quick }
 
 /** what the home screen suggests doing next */
@@ -180,7 +180,7 @@ data class NextUp(val workout: Workout, val whenLabel: String)
  * already logged today), otherwise the next scheduled day. Without a schedule it loops through
  * the workouts in order, after the last one logged.
  */
-fun LiftData.nextUp(program: Program, today: java.time.LocalDate): NextUp? {
+fun AppData.nextUp(program: Program, today: java.time.LocalDate): NextUp? {
     if (program.workouts.isEmpty()) return null
     val scheduled = program.workouts.filter { it.days.isNotEmpty() }
     if (scheduled.isNotEmpty()) {
@@ -218,7 +218,7 @@ fun Workout.daysLabel(): String =
     days.sorted().joinToString(", ") { dayName(it).take(3) }
 
 /** most recent log date for a workout, or null */
-fun LiftData.lastDone(workout: Workout): String? =
+fun AppData.lastDone(workout: Workout): String? =
     log.firstOrNull { it.workoutId == workout.id || (it.workoutId == null && it.workoutName == workout.name) }?.date
 
 fun Workout.clearedMarks(): Workout = copy(
@@ -259,7 +259,7 @@ fun Program.weekLabel(today: java.time.LocalDate): String? {
 }
 
 /** the program after [program] in the programs list, used when a program finishes */
-fun LiftData.programAfter(program: Program): Program? {
+fun AppData.programAfter(program: Program): Program? {
     val list = visiblePrograms
     val i = list.indexOfFirst { it.id == program.id }
     return if (i >= 0) list.getOrNull(i + 1) else null

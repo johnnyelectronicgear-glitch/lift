@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,14 +19,14 @@ import com.thelightphone.sdk.ui.gridUnitsAsDp
  * Opened from the gear on the home screen. Holds the app's name and version (moved off the
  * home screen in 0.4.0) and a few data facts.
  */
-class SettingsScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedActivity) {
+class SettingsScreen(sealedActivity: SealedLightActivity) : AppScreen<Unit>(sealedActivity) {
 
     @Composable
     override fun Content() {
         val data by repo.data.collectAsState()
         var message by remember { mutableStateOf<String?>(null) }
 
-        LiftPage(
+        AppPage(
             title = "Settings",
             onBack = { goBack() },
             message = message,
@@ -59,7 +59,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sea
             )
 
             LightText(
-                text = "$APP_NAME\nVersion $LIFT_VERSION",
+                text = "$APP_NAME\nVersion $APP_VERSION",
                 variant = LightTextVariant.Superfine,
                 lighten = true,
                 align = TextAlign.Center,

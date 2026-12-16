@@ -1,9 +1,9 @@
 [tool]
-id = "com.johnnyelectronicgear.lift"
+id = "com.johnnyelectronicgear.workoutlog"
 label = "Workout Log"
-versionCode = 8
-versionName = "0.4.3"
-# LIFT works fully offline and needs no special permissions
+versionCode = 9
+versionName = "0.5.0"
+# Workout Log works fully offline and needs no special permissions
 permissions = []
 capabilities = ["tool-manager-provider"]
 # for the LightOS emulator, use the line below and build with -DlightSdk.allowAltServerPackage=true

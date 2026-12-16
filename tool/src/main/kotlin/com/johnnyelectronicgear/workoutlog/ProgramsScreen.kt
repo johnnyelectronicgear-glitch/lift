@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -7,12 +7,12 @@ import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.ui.LightBarButton
 
 /** All programs, with the active one marked. */
-class ProgramsScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedActivity) {
+class ProgramsScreen(sealedActivity: SealedLightActivity) : AppScreen<Unit>(sealedActivity) {
 
     @Composable
     override fun Content() {
         val data by repo.data.collectAsState()
-        LiftPage(
+        AppPage(
             title = "Programs",
             onBack = { goBack() },
             bottomItems = listOf(

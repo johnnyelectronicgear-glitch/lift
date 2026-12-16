@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
  * program, with one button to start it.
  */
 @InitialScreen
-class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedActivity) {
+class HomeScreen(sealedActivity: SealedLightActivity) : AppScreen<Unit>(sealedActivity) {
 
     @Composable
     override fun Content() {
@@ -63,7 +63,7 @@ class HomeScreen(sealedActivity: SealedLightActivity) : LiftScreen<Unit>(sealedA
             else -> null
         }
 
-        LiftPage(
+        AppPage(
             // no title on the home screen (0.4.0); the version lives in Settings
             title = null,
             onBack = null,

@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -14,7 +14,7 @@ class WorkoutScreen(
     sealedActivity: SealedLightActivity,
     private val programId: Long,
     private val workoutId: Long,
-) : LiftScreen<Unit>(sealedActivity) {
+) : AppScreen<Unit>(sealedActivity) {
 
     private var pendingMessage by mutableStateOf<String?>(null)
 
@@ -24,13 +24,13 @@ class WorkoutScreen(
         val program = data.programs.find { it.id == programId }
         val workout = program?.workouts?.find { it.id == workoutId }
         if (program == null || workout == null) {
-            LiftPage(title = "Workout", onBack = { goBack() }) { EmptyNote("This workout was deleted.") }
+            AppPage(title = "Workout", onBack = { goBack() }) { EmptyNote("This workout was deleted.") }
             return
         }
 
         val inSession = data.session?.let { it.programId == programId && it.workoutId == workoutId } == true
 
-        LiftPage(
+        AppPage(
             title = workout.name,
             onBack = { goBack() },
             breadcrumb = if (program.quick) "Quick workout" else program.name,

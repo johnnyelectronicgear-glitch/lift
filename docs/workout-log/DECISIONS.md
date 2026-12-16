@@ -5,6 +5,14 @@ was given up. Newest first. Add an entry when you make a choice someone might la
 
 ---
 
+### D-019 · Full rename to Workout Log, new tool id (2026-12-16)
+**Decision:** Everything is renamed: tool id `com.johnnyelectronicgear.workoutlog`, Kotlin
+package, class names (`AppData`, `AppRepository`, ...), docs folder, workflow and the GitHub
+repository (`workout-log`). Older changelog and decision entries keep the name LIFT as history.
+**Why:** Johnny officially renamed the project and preferred a clean break while it's early.
+**Cost:** A new tool id is a new tool on the phone, so data moves over once with the existing
+CSV export/import (see INSTALLING.md). Supersedes D-014.
+
 ### D-018 · Notes are per session; "last time" matches by exercise name across programs (2026-12-16)
 **Decision:** Each exercise has a note that lives only for the current session: it's copied into
 the log when the workout is finished, then cleared. The exercise screen shows the newest logged
@@ -28,7 +36,7 @@ follow.
 a form for the whole row. Light's keyboard has no number-only mode, so the keyboard is
 the same; only the round trip got shorter.
 
-### D-014 · App renamed "Workout Log"; code and tool id stay LIFT (2026-12-16)
+### D-014 · App renamed "Workout Log"; code and tool id stay LIFT (2026-12-16) · superseded by D-019
 **Decision:** The name people see is "Workout Log" (`label` in lighttool.toml and `APP_NAME` in
 Version.kt, checked equal by CI). The tool id, Kotlin package, repository and data file keep
 "lift".

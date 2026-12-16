@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -6,7 +6,7 @@ import kotlin.test.assertTrue
 
 class CsvRoundTripTest {
 
-    private val sample = LiftData(
+    private val sample = AppData(
         programs = listOf(
             Program(
                 id = 1, name = "Hypertrophy, Upper/Lower",
@@ -47,7 +47,7 @@ class CsvRoundTripTest {
     @Test
     fun programsRoundTrip() {
         val csv = Exports.programsCsv(sample)
-        val imported = Imports.importCsv(LiftData(), csv)
+        val imported = Imports.importCsv(AppData(), csv)
         val program = imported.data.programs.single()
         assertEquals("Hypertrophy, Upper/Lower", program.name)
         val workout = program.workouts.single()
@@ -71,7 +71,7 @@ class CsvRoundTripTest {
     @Test
     fun logRoundTripAndDuplicateSkip() {
         val csv = Exports.logCsv(sample)
-        val imported = Imports.importCsv(LiftData(), csv)
+        val imported = Imports.importCsv(AppData(), csv)
         val entry = imported.data.log.single()
         assertEquals("2026-12-14", entry.date)
         assertEquals(sample.log[0].exercises[0].sets, entry.exercises[0].sets)
@@ -84,7 +84,7 @@ class CsvRoundTripTest {
     @Test
     fun hand_written_csv_with_missing_columns() {
         val csv = "Program,Workout,Exercise,Weight,Reps\nPPL,Push,Bench,135,10\nPPL,Push,Bench,135,8\nPPL,Pull,Rows,,\n"
-        val result = Imports.importCsv(LiftData(), csv)
+        val result = Imports.importCsv(AppData(), csv)
         val ppl = result.data.programs.single()
         assertEquals(listOf("Push", "Pull"), ppl.workouts.map { it.name })
         assertEquals(2, ppl.workouts[0].exercises[0].sets.size)
@@ -124,7 +124,7 @@ class CsvRoundTripTest {
 
     @Test
     fun lastTimeFindsNewestSessionInAnyProgram() {
-        val data = LiftData(
+        val data = AppData(
             log = listOf(
                 LogEntry(2, "2026-12-16", "Phase II", "Day 1", listOf(Exercise(5, "barbell squats", note = "new"))),
                 LogEntry(1, "2026-12-10", "Phase I", "Day 1", listOf(Exercise(4, "Barbell Squats", note = "old"))),
@@ -136,10 +136,10 @@ class CsvRoundTripTest {
 
     @Test
     fun logNoteRoundTripsThroughCsv() {
-        val data = LiftData(
+        val data = AppData(
             log = listOf(LogEntry(1, "2026-12-16", "P", "W", listOf(Exercise(2, "E", sets = listOf(WorkoutSet(reps = 5), WorkoutSet(reps = 5)), note = "belt, \"slow\"")))),
         )
-        val back = Imports.importCsv(LiftData(), Exports.logCsv(data)).data
+        val back = Imports.importCsv(AppData(), Exports.logCsv(data)).data
         assertEquals("belt, \"slow\"", back.log.single().exercises.single().note)
     }
 }
@@ -154,8 +154,8 @@ class NextUpTest {
     @Test
     fun rotationStartsAtFirstAndLoops() {
         val p = program(a, b, c)
-        assertEquals("A", LiftData(programs = listOf(p)).nextUp(p, tuesday)?.workout?.name)
-        val logged = LiftData(
+        assertEquals("A", AppData(programs = listOf(p)).nextUp(p, tuesday)?.workout?.name)
+        val logged = AppData(
             programs = listOf(p),
             log = listOf(LogEntry(1, "2026-12-14", "P", "C", emptyList(), programId = 1, workoutId = 12)),
         )
@@ -165,7 +165,7 @@ class NextUpTest {
     @Test
     fun scheduleUsesTodayThenUpcomingDays() {
         val p = program(a.copy(days = listOf(2)), b.copy(days = listOf(4)))
-        val data = LiftData(programs = listOf(p))
+        val data = AppData(programs = listOf(p))
         assertEquals(NextUp(p.workouts[0], "Today"), data.nextUp(p, tuesday))
         // once today's is logged, suggest Thursday's
         val done = data.copy(log = listOf(LogEntry(1, "2026-12-15", "P", "A", emptyList(), 1, 10)))
@@ -179,15 +179,15 @@ class NextUpTest {
     @Test
     fun daysSurviveCsvRoundTrip() {
         val p = program(a.copy(days = listOf(1, 4), exercises = listOf(Exercise(5, "Squat", sets = listOf(WorkoutSet(100.0, 5))))))
-        val csv = Exports.programsCsv(LiftData(programs = listOf(p)))
-        val back = Imports.importCsv(LiftData(), csv).data.programs.single().workouts.single()
+        val csv = Exports.programsCsv(AppData(programs = listOf(p)))
+        val back = Imports.importCsv(AppData(), csv).data.programs.single().workouts.single()
         assertEquals(listOf(1, 4), back.days)
     }
 
     @Test
     fun quickProgramIsHiddenFromExports() {
         val q = Program(2, "Quick workout", listOf(Workout(3, "Quick workout")), quick = true)
-        val csv = Exports.programsCsv(LiftData(programs = listOf(q)))
+        val csv = Exports.programsCsv(AppData(programs = listOf(q)))
         assertEquals(1, csv.trim().lines().size)
     }
 }
@@ -216,14 +216,14 @@ class ProgramWeeksTest {
     @Test
     fun programAfterFollowsListOrder() {
         val a = Program(1, "A"); val b = Program(2, "B"); val q = Program(3, "Quick", quick = true)
-        val data = LiftData(programs = listOf(a, b, q))
+        val data = AppData(programs = listOf(a, b, q))
         assertEquals("B", data.programAfter(a)?.name)
         assertEquals(null, data.programAfter(b))
     }
 
     @Test
     fun weeksRoundTripThroughCsv() {
-        val data = LiftData(
+        val data = AppData(
             programs = listOf(
                 Program(
                     1, "P",
@@ -233,7 +233,7 @@ class ProgramWeeksTest {
             ),
             nextId = 4,
         )
-        val back = Imports.importCsv(LiftData(), Exports.programsCsv(data)).data
+        val back = Imports.importCsv(AppData(), Exports.programsCsv(data)).data
         assertEquals(3, back.programs.single().weeks)
     }
 }

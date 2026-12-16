@@ -1,4 +1,4 @@
-package com.johnnyelectronicgear.lift
+package com.johnnyelectronicgear.workoutlog
 
 import android.util.Log
 import com.thelightphone.sdk.LightFileShare
@@ -16,10 +16,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 
 /**
- * Holds all of LIFT's data in memory and saves it to a JSON file in the tool's private storage
+ * Holds all of Workout Log's data in memory and saves it to a JSON file in the tool's private storage
  * after every change. Nothing leaves the phone.
  */
-class LiftRepository private constructor(
+class AppRepository private constructor(
     private val file: File,
     private val fileShare: LightFileShare,
 ) {
@@ -32,17 +32,17 @@ class LiftRepository private constructor(
     private val saveLock = Mutex()
 
     private val _data = MutableStateFlow(load())
-    val data: StateFlow<LiftData> = _data.asStateFlow()
+    val data: StateFlow<AppData> = _data.asStateFlow()
 
-    private fun load(): LiftData = try {
-        if (file.exists()) json.decodeFromString(LiftData.serializer(), file.readText()) else LiftData()
+    private fun load(): AppData = try {
+        if (file.exists()) json.decodeFromString(AppData.serializer(), file.readText()) else AppData()
     } catch (e: Exception) {
         Log.e(TAG, "Could not read saved data, keeping a backup and starting fresh", e)
         file.copyTo(File(file.parentFile, "$FILE_NAME.broken"), overwrite = true)
-        LiftData()
+        AppData()
     }
 
-    private fun update(transform: (LiftData) -> LiftData) {
+    private fun update(transform: (AppData) -> AppData) {
         val newData = synchronized(this) {
             transform(_data.value).also { _data.value = it }
         }
@@ -51,7 +51,7 @@ class LiftRepository private constructor(
                 // only write the newest state; skip if a later change already superseded this one
                 if (_data.value !== newData) return@withLock
                 val tmp = File(file.parentFile, "$FILE_NAME.tmp")
-                tmp.writeText(json.encodeToString(LiftData.serializer(), newData))
+                tmp.writeText(json.encodeToString(AppData.serializer(), newData))
                 if (!tmp.renameTo(file)) {
                     file.writeText(tmp.readText())
                     tmp.delete()
@@ -62,7 +62,7 @@ class LiftRepository private constructor(
     }
 
     /** refreshes the CSV / Markdown files that the Tool Manager offers for download */
-    private fun writeExports(data: LiftData) {
+    private fun writeExports(data: AppData) {
         try {
             Exports.files(data).forEach { (name, content) ->
                 fileShare.write("${Exports.DIR}/$name") { it.write(content) }
@@ -379,16 +379,16 @@ class LiftRepository private constructor(
     }
 
     companion object {
-        private const val TAG = "LiftRepository"
-        private const val FILE_NAME = "lift-data.json"
+        private const val TAG = "AppRepository"
+        private const val FILE_NAME = "workout-log-data.json"
         const val QUICK_NAME = "Quick workout"
 
         @Volatile
-        private var instance: LiftRepository? = null
+        private var instance: AppRepository? = null
 
-        fun get(context: SealedLightContext): LiftRepository =
+        fun get(context: SealedLightContext): AppRepository =
             instance ?: synchronized(this) {
-                instance ?: LiftRepository(File(context.filesDir, FILE_NAME), context.fileShare)
+                instance ?: AppRepository(File(context.filesDir, FILE_NAME), context.fileShare)
                     .also { instance = it }
             }
     }
