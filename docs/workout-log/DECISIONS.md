@@ -5,6 +5,32 @@ was given up. Newest first. Add an entry when you make a choice someone might la
 
 ---
 
+### D-022 · Rest timer uses a Light alert and our own buzz (2026-12-19)
+**Decision:** The rest timer schedules a Light alert (`capabilities = ["alerts"]`) for the end of
+rest. `ToolEntryPoint.onAlert` buzzes with `LightVibrationUsage.Alarm` (which works with the
+screen off) and dismisses the alert at once. The countdown itself lives in memory
+(`RestTimer`). With the buzz switched off, no alert is scheduled.
+**Why:** An alert is the only SDK way to wake the phone at a set time. The SDK's alert
+notification is silent, so the tool buzzes itself. Dismissing right away stops LightOS from
+bringing the tool back every time the screen turns off.
+**Cost:** Needs the notification permission (asked once). If the process is killed the on-screen
+countdown is lost, but the alert still fires.
+
+### D-021 · PRs and estimated 1RM (2026-12-19)
+**Decision:** Three records per exercise name, from sets marked done: heaviest weight, best
+estimated 1RM, most reps at each weight. Estimated 1RM is Epley with RIR added to reps
+(weight × (1 + (reps + RIR) / 30)), skipped past 12 reps to failure. No PR badges the first time
+an exercise is done, and a rep PR only counts at a weight lifted before.
+**Why:** Epley with reps-to-failure is the usual RIR-aware estimate (it's what MacroFactor-style
+apps describe), and above ~12 reps estimates get unreliable. Without the first-time rule every
+set of a new exercise would be a "PR".
+
+### D-020 · RIR only (2026-12-19)
+**Decision:** Effort is logged as RIR only. A one-time migration (`AppData.rirOnly`) switches
+program exercises to RIR and blanks their RPE numbers. The log keeps RPE where it was recorded.
+**Why:** Johnny's call: one scale keeps things simple, and RPE can't honestly be converted to RIR.
+**Cost:** Old RPE numbers stay in history but don't feed 1RM estimates or (0.6.1) progression.
+
 ### D-019 · Full rename to Workout Log, new tool id (2026-12-16)
 **Decision:** Everything is renamed: tool id `com.johnnyelectronicgear.workoutlog`, Kotlin
 package, class names (`AppData`, `AppRepository`, ...), docs folder, workflow and the GitHub

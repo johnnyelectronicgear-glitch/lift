@@ -13,6 +13,25 @@ data class AppData(
     val activeProgramId: Long? = null,
     /** the workout currently being done, if any */
     val session: ActiveSession? = null,
+    val settings: Settings = Settings(),
+    /**
+     * true once program exercises were switched to RIR only (0.6.0). RPE numbers in programs
+     * were blanked then because they can't be converted; logged workouts keep theirs.
+     */
+    val rirOnly: Boolean = false,
+)
+
+/** switches in Settings (0.6.0) */
+@Serializable
+data class Settings(
+    /** rest timer starts when a set is marked done */
+    val restTimer: Boolean = true,
+    /** buzz and bring the tool forward when rest is over */
+    val restBuzz: Boolean = true,
+    /** show warm-up sets for exercises that have them on */
+    val warmups: Boolean = true,
+    /** "Last time" only looks at the same program (off = any program with that exercise) */
+    val lastTimeSameProgram: Boolean = false,
 )
 
 @Serializable
@@ -55,7 +74,8 @@ enum class SetStatus { NONE, DONE, FAILED }
 data class Exercise(
     val id: Long,
     val name: String,
-    val intensityType: IntensityType = IntensityType.RPE,
+    /** RIR from 0.6.0 on; RPE only remains on workouts logged before then */
+    val intensityType: IntensityType = IntensityType.RIR,
     /**
      * When on, a weight or reps entered on set 1 is copied down to the sets not yet marked
      * done/failed. Every set can still be edited on its own (0.4.3).
@@ -64,6 +84,12 @@ data class Exercise(
     val sets: List<WorkoutSet> = emptyList(),
     /** a note for today's session; saved with the logged workout, then cleared (0.4.3) */
     val note: String = "",
+    /** rest after each set in seconds; null = 3:00 for compounds, 1:30 otherwise (0.6.0) */
+    val restSeconds: Int? = null,
+    /** warm-up sets on or off; null = on for compounds only (0.6.0) */
+    val warmups: Boolean? = null,
+    /** which of today's warm-up sets are ticked off, by position (0.6.0) */
+    val warmupsDone: List<Int> = emptyList(),
 )
 
 @Serializable
@@ -108,7 +134,7 @@ fun Double.trimmed(): String =
 
 fun String.toNumberOrNull(): Double? = trim().replace(',', '.').toDoubleOrNull()
 
-/** e.g. "185 × 7  (6-8)  RPE 8" */
+/** e.g. "185 × 7  (6-8)  RIR 2" */
 fun WorkoutSet.describe(type: IntensityType): String = buildString {
     append(weight?.trimmed() ?: "–")
     append(" × ")
@@ -151,13 +177,19 @@ fun Exercise.copiedDownFromFirstSet(weight: Boolean = true, reps: Boolean = true
 fun Exercise.cleared(): Exercise = copy(
     sets = sets.map { WorkoutSet(repRange = it.repRange) },
     note = "",
+    warmupsDone = emptyList(),
 )
 
-/** the most recent logged session of an exercise with this name, from any program */
-fun AppData.lastTime(exerciseName: String): Pair<LogEntry, Exercise>? {
+/**
+ * The most recent logged session of an exercise with this name: from any program, or only from
+ * [program] when Settings says "this program only" (0.6.0).
+ */
+fun AppData.lastTime(exerciseName: String, program: Program? = null): Pair<LogEntry, Exercise>? {
     val name = exerciseName.trim()
     if (name.isEmpty()) return null
+    val sameProgramOnly = settings.lastTimeSameProgram && program != null && !program.quick
     for (entry in log) {
+        if (sameProgramOnly && !entry.isFrom(program!!)) continue
         val ex = entry.exercises.firstOrNull { it.name.trim().equals(name, ignoreCase = true) } ?: continue
         return entry to ex
     }
@@ -222,8 +254,37 @@ fun AppData.lastDone(workout: Workout): String? =
     log.firstOrNull { it.workoutId == workout.id || (it.workoutId == null && it.workoutName == workout.name) }?.date
 
 fun Workout.clearedMarks(): Workout = copy(
-    exercises = exercises.map { ex -> ex.copy(sets = ex.sets.map { it.copy(status = SetStatus.NONE) }, note = "") },
+    exercises = exercises.map { ex ->
+        ex.copy(sets = ex.sets.map { it.copy(status = SetStatus.NONE) }, note = "", warmupsDone = emptyList())
+    },
 )
+
+/** was this log entry done from [program]? Entries from before 0.2.0 match by name */
+fun LogEntry.isFrom(program: Program): Boolean =
+    programId == program.id || (programId == null && programName.equals(program.name, ignoreCase = true))
+
+/**
+ * One-time switch to RIR only (0.6.0): every program exercise becomes RIR, and RPE numbers in
+ * programs are blanked because they can't be turned into RIR. The log keeps what was recorded.
+ */
+fun AppData.migratedToRirOnly(): AppData {
+    if (rirOnly) return this
+    return copy(
+        programs = programs.map { p ->
+            p.copy(
+                workouts = p.workouts.map { w ->
+                    w.copy(exercises = w.exercises.map { it.asRir() })
+                },
+            )
+        },
+        rirOnly = true,
+    )
+}
+
+/** an exercise switched to RIR; RPE numbers are dropped */
+fun Exercise.asRir(): Exercise =
+    if (intensityType == IntensityType.RIR) this
+    else copy(intensityType = IntensityType.RIR, sets = sets.map { it.copy(intensity = null) })
 
 // ── program length (weeks) ───────────────────────────────────────────
 
