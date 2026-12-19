@@ -10,6 +10,9 @@ must go up by one with every build you install.
 
 ## [Unreleased]
 
+### Planned for 0.6.1
+- Exercise screen bottom bar: ‹ PREVIOUS on the left, ADD SET in the middle, NEXT › on the right.
+
 ## [0.6.0] - 2026-12-19 (versionCode 10)
 
 First of three releases from the December feature plan (0.6.1 and 0.6.2 follow).
