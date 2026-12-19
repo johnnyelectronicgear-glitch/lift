@@ -51,7 +51,8 @@ object Imports {
             val workouts = programs[programIndex].workouts.toMutableList()
             programRows.groupBy { it.v("workout") }.forEach { (workoutName, workoutRows) ->
                 val exercises = workoutRows.groupBy { it.v("exercise") }.map { (exerciseName, exRows) ->
-                    exerciseFrom(nextId++, exerciseName, exRows)
+                    // programs are RIR only from 0.6.0; RPE numbers in a file are dropped
+                    exerciseFrom(nextId++, exerciseName, exRows).asRir()
                 }
                 val days = parseDays(workoutRows.firstOrNull { it.v("days").isNotBlank() }?.v("days"))
                 val existing = workouts.indexOfFirst { it.name.equals(workoutName, ignoreCase = true) }
@@ -122,8 +123,9 @@ object Imports {
 
     private fun exerciseFrom(id: Long, name: String, rows: List<Map<String, String>>): Exercise {
         val first = rows.first()
-        val type = if (first.v("intensity_type").equals("RIR", ignoreCase = true)) IntensityType.RIR
-        else IntensityType.RPE
+        // RIR unless the file says RPE (older logged workouts)
+        val type = if (first.v("intensity_type").equals("RPE", ignoreCase = true)) IntensityType.RPE
+        else IntensityType.RIR
         val straight = first.v("straight_sets").lowercase() in setOf("yes", "y", "true", "1", "on")
         val sets = rows
             .sortedBy { it.v("set").toIntOrNull() ?: Int.MAX_VALUE }

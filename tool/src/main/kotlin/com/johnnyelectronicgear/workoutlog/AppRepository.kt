@@ -34,6 +34,11 @@ class AppRepository private constructor(
     private val _data = MutableStateFlow(load())
     val data: StateFlow<AppData> = _data.asStateFlow()
 
+    init {
+        // 0.6.0: programs switch to RIR only, once
+        if (!_data.value.rirOnly) update { it.migratedToRirOnly() }
+    }
+
     private fun load(): AppData = try {
         if (file.exists()) json.decodeFromString(AppData.serializer(), file.readText()) else AppData()
     } catch (e: Exception) {
@@ -111,6 +116,10 @@ class AppRepository private constructor(
 
     fun exercise(programId: Long, workoutId: Long, exerciseId: Long): Exercise? =
         workout(programId, workoutId)?.exercises?.find { it.id == exerciseId }
+
+    // ── settings ─────────────────────────────────────────────────────
+
+    fun updateSettings(transform: (Settings) -> Settings) = update { it.copy(settings = transform(it.settings)) }
 
     // ── programs ─────────────────────────────────────────────────────
 
@@ -313,18 +322,34 @@ class AppRepository private constructor(
         }
     }
 
+    fun setRestSeconds(programId: Long, workoutId: Long, exerciseId: Long, seconds: Int?) =
+        updateExercise(programId, workoutId, exerciseId) { it.copy(restSeconds = seconds) }
+
+    fun setWarmups(programId: Long, workoutId: Long, exerciseId: Long, on: Boolean) =
+        updateExercise(programId, workoutId, exerciseId) { it.copy(warmups = on) }
+
+    /** ticks a warm-up set off, or back on */
+    fun toggleWarmup(programId: Long, workoutId: Long, exerciseId: Long, index: Int) {
+        updateExercise(programId, workoutId, exerciseId) { ex ->
+            val done = if (index in ex.warmupsDone) ex.warmupsDone - index else ex.warmupsDone + index
+            ex.copy(warmupsDone = done.sorted())
+        }
+        if (_data.value.session == null) startSession(programId, workoutId)
+    }
+
     fun setExerciseNote(programId: Long, workoutId: Long, exerciseId: Long, note: String) =
         updateExercise(programId, workoutId, exerciseId) { it.copy(note = note) }
 
     fun clearExercise(programId: Long, workoutId: Long, exerciseId: Long) =
         updateExercise(programId, workoutId, exerciseId) { it.cleared() }
 
-    /** marking a set starts the workout if nothing is in progress */
-    fun cycleSetStatus(programId: Long, workoutId: Long, exerciseId: Long, index: Int) {
+    /** marking a set starts the workout if nothing is in progress; returns the set's new mark */
+    fun cycleSetStatus(programId: Long, workoutId: Long, exerciseId: Long, index: Int): SetStatus? {
         updateExercise(programId, workoutId, exerciseId) { ex ->
             ex.copy(sets = ex.sets.mapIndexed { i, s -> if (i == index) s.copy(status = s.status.next()) else s })
         }
         if (_data.value.session == null) startSession(programId, workoutId)
+        return exercise(programId, workoutId, exerciseId)?.sets?.getOrNull(index)?.status
     }
 
     fun deleteSet(programId: Long, workoutId: Long, exerciseId: Long, index: Int) =

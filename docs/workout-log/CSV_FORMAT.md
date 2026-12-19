@@ -17,13 +17,13 @@ One row per **set**.
 | `program` | `Hypertrophy Block` | |
 | `workout` | `Upper A` | |
 | `exercise` | `Bench Press` | |
-| `intensity_type` | `RPE` | `RPE` or `RIR` (default RPE) |
+| `intensity_type` | `RIR` | `RIR` (default). From 0.6.0 programs are RIR only: a program row marked `RPE` is imported as RIR with its number left blank. Log rows keep `RPE` for workouts recorded that way |
 | `straight_sets` | `yes` | yes/no, true/false, 1/0 |
 | `set` | `1` | set number. Rows are sorted by it |
 | `weight` | `185` | decimals allowed (`92.5`) |
 | `reps` | `7` | |
 | `rep_range` | `6-8` | free text |
-| `intensity` | `8` | the RPE or RIR value |
+| `intensity` | `2` | reps in reserve (RIR) |
 | `days` | `Mon, Thu` | weekdays the workout is scheduled. Any spelling that starts with mo/tu/we/th/fr/sa/su |
 | `weeks` | `3` | how many weeks the program runs (blank = no set length). Read from the first row of the program that has it |
 

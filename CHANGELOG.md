@@ -10,6 +10,39 @@ must go up by one with every build you install.
 
 ## [Unreleased]
 
+### Planned for 0.6.1
+- Exercise screen bottom bar: ‹ PREVIOUS on the left, ADD SET in the middle, NEXT › on the right.
+- Exercise history: the SESSIONS and RECORDS buttons are cut off; shorten them (e.g. LOG · PRS · 1RM).
+- Workout screen: ADD EXERCISE is cut off; shorten it, and check every bottom bar for long labels.
+
+## [0.6.0] - 2026-12-19 (versionCode 10)
+
+First of three releases from the December feature plan (0.6.1 and 0.6.2 follow).
+
+### Added
+- **Rest timer.** Marking a set done starts a countdown at the top of the exercise, with
+  −15, +30 and SKIP. Compound lifts rest 3:00 and everything else 1:30 by default; change any
+  exercise from its pencil menu (Rest time). When rest is over the phone buzzes and Workout Log
+  comes forward, even with the screen off. The first time, the phone may ask to allow
+  notifications: allow it, or the buzz can't wake the screen. New `alerts` capability.
+- **Settings switches:** rest timer on/off, rest timer buzz on/off (the timer still counts down
+  silently), warm-up sets on/off, and "Last time from: any program / this program only".
+- **Warm-up sets** above the working sets: 40% × 8, 60% × 5, 80% × 3 of set 1's weight,
+  rounded to 5 lbs. On for compound lifts; each exercise has its own switch in the pencil menu.
+  Tap a warm-up to tick it off. Warm-ups don't count for records.
+- **Personal records and estimated 1RM.** Heaviest weight, best estimated 1RM
+  (weight × (1 + (reps + RIR) / 30), up to 12 reps to failure) and most reps at each weight,
+  from sets marked done. A set that beats one shows **PR** in its # column, and the Finish
+  screen lists the new PRs.
+- **Exercise history page** ("History & records" on each exercise): every session, the records,
+  or the estimated 1RM per session with a bar trend.
+
+### Changed
+- **RIR only.** The RPE/RIR switch is gone. On first launch, program exercises switch to RIR and
+  their RPE numbers are blanked, because RPE can't be turned into RIR. Logged workouts keep the
+  RPE they were recorded with, but RPE isn't used for 1RM estimates. Imported programs are
+  always RIR (RPE numbers in a file are dropped). See D-020.
+
 ## [0.5.0] - 2026-12-16 (versionCode 9)
 
 The project is now **Workout Log** everywhere. Versions up to 0.4.3 were called LIFT.
