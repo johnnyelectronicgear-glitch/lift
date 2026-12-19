@@ -13,6 +13,7 @@ must go up by one with every build you install.
 ### Planned for 0.6.1
 - Exercise screen bottom bar: ‹ PREVIOUS on the left, ADD SET in the middle, NEXT › on the right.
 - Exercise history: the SESSIONS and RECORDS buttons are cut off; shorten them (e.g. LOG · PRS · 1RM).
+- Workout screen: ADD EXERCISE is cut off; shorten it, and check every bottom bar for long labels.
 
 ## [0.6.0] - 2026-12-19 (versionCode 10)
 
